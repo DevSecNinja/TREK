@@ -146,7 +146,7 @@ describe('the output contract drops only the withheld fields', () => {
     addTripMember(testDb, trip.id, member.id);
     // A real credential in the row, so "withheld" is proven rather than vacuous.
     const orm = await sharedTestOrm(testDb);
-    await updateRows(orm, Trips, { id: trip.id }, { feed_token: 'feed-secret' });
+    await updateRows(orm, Trips, { id: trip.id }, { feed_token: 'feed-secret', share_feed_token: 'share-feed-secret' });
     dayIds = (await readTripDays(orm, trip.id)).map((d) => d.id);
     placeId = createPlace(testDb, trip.id).id;
     const tag = createTag(testDb, owner.id);
@@ -346,10 +346,12 @@ describe('the output contract drops only the withheld fields', () => {
     const trip = (await dispatch('trips.getById', { tripId })) as Record<string, unknown>;
     expect(trip.id).toBe(tripId);
     expect('feed_token' in trip).toBe(false);
+    expect('share_feed_token' in trip).toBe(false);
     const mine = (await dispatch('trips.listMine', {})) as Array<Record<string, unknown>>;
     expect(mine.length).toBeGreaterThan(0);
     for (const row of mine) {
       expect('feed_token' in row).toBe(false);
+      expect('share_feed_token' in row).toBe(false);
       expect(row).toHaveProperty('owner_username');
     }
   });

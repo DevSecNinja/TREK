@@ -162,6 +162,8 @@ const help: TranslationStrings = {
     'Tartsd titokban a linket: aki ismeri, olvashatja a feedet. Ha mások is hozzájutottak, az „Újragenerálás” új linket ad, a régi pedig nem működik tovább. A „Kikapcsolás” teljesen megszünteti a linket.',
   'help.guide.calendar-feed.tip.2':
     'A „Napi összefoglaló események” naponta egy egész napos eseményt ad hozzá a nap helyeivel és az időpont nélküli jegyzetekkel. Kapcsold ki, ha csak a foglalásokat szeretnéd. A link ezzel együtt megváltozik, ezért iratkozz fel újra az újjal.',
+  'help.guide.calendar-feed.tip.3':
+    'Megosztható naptár egy második hivatkozásra vált, amely csak az utak nevét és dátumát, a szállásokat, valamint a repülőket és vonatokat tartalmazza, foglalási kódok, jegyzetek és címek nélkül. Saját Újragenerálás és Kikapcsolás gombja van, így a család megkaphatja, a teljes hivatkozás pedig privát marad.',
 
   // widgets
   'help.guide.widgets.title': 'Az irányítópult widgetjeinek kiválasztása',

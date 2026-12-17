@@ -280,5 +280,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Wydarzenia z podsumowaniem dnia',
   'dashboard.ics.dayEventsHint':
     'Całodniowe wydarzenie na każdy dzień z miejscami i notatkami bez godziny. Zmiana tego ustawienia zmienia link, więc zasubskrybuj ponownie nowy link.',
+  'dashboard.ics.shareable': 'Kalendarz do udostępniania',
+  'dashboard.ics.shareableHint':
+    'Osobny link tylko z nazwami i datami podróży, noclegami oraz lotami i pociągami. Pomija kody rezerwacji, notatki i adresy, więc można go bezpiecznie przekazać rodzinie.',
 };
 export default dashboard;

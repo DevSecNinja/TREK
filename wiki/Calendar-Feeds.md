@@ -47,7 +47,7 @@ The address is built from `APP_URL` when it is set; otherwise TREK uses the host
 
 ## The token, and who can read the feed
 
-The random token in the address **is** the key. The feed needs no login: anyone who has the link can read the whole trip, every event, note, address and booking detail, without an account. The dialog says so before you enable it: *Creates a secret link anyone with it can read without logging in. You can turn it off anytime.*
+The random token in the address **is** the key. The feed needs no login: anyone who has the link can read the whole trip, every event, note, address and booking detail, without an account. The dialog says so before you enable it: *Creates a secret link anyone with it can read without logging in. You can turn it off anytime.* To share your travel dates without those details, use a [shareable calendar](#shareable-calendar-minimal-details) instead.
 
 Treat the address like a password. Do not post it in a shared document or a public issue.
 
@@ -59,6 +59,29 @@ Once a feed is on, the foot of the dialog holds two buttons:
 - **Turn off** removes the token. The address answers with *not found*, and there is no feed until you enable one again.
 
 Use **Regenerate** when a link has leaked, and **Turn off** when you no longer want a feed at all.
+
+## Shareable calendar (minimal details)
+
+The full feed is for you. To let family or a shared household calendar see where and when you travel without your booking details, switch on **Shareable calendar** at the top of the same dialog. The dialog then manages a second feed with its own address:
+
+| | Shareable per-trip feed | Shareable all-trips feed |
+|---|---|---|
+| URL | `/api/feed/share/trip/{token}.ics` | `/api/feed/share/user/{token}.ics` |
+| Covers | The same trip as the full feed | The same trips as the full all-trips feed |
+
+It has its own **Enable calendar subscription**, **Regenerate** and **Turn off**. Rotating or turning off one feed leaves the other alone. Switch **Shareable calendar** off again to get back to the full feed.
+
+A shareable feed carries only:
+
+- **the trip**, with its name and dates;
+- **stays**: each accommodation's name, as an all-day block or as its check-in and check-out events;
+- **flights and trains**, with their departure and arrival times and zones, the carrier and flight or train number, and the route by airport code or station.
+
+Everything else stays out: confirmation numbers and segment references, booking notes, the trip description, day notes, plan stops, the per-day summaries, addresses and locations, seats, prices, travellers, and every other booking type (restaurants, events, car rentals and so on).
+
+The feed is built by allow-list, so a booking field TREK adds later stays out of it until it is deliberately added. The token decides what a feed serves: the shareable address ignores `?days=` and anything else in its query, so nobody holding it can edit it back into the full feed, and a full feed's token does not open a shareable address.
+
+Managing the shareable feed takes the same [permission](#permissions) as the full one.
 
 ## What appears in the feed
 

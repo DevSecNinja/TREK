@@ -161,6 +161,8 @@ const help: TranslationStrings = {
     'Odkaz nikomu nedávejte: kdo ho má, může kalendář číst. Pokud se dostane k dalším lidem, „Vygenerovat znovu“ vytvoří nový odkaz a starý přestane fungovat. „Vypnout“ odkaz úplně odstraní.',
   'help.guide.calendar-feed.tip.2':
     '„Události s přehledem dne“ přidá pro každý den jednu celodenní událost s jeho místy a poznámkami bez času. Vypněte to, pokud chcete jen rezervace. Spolu s tím se změní i odkaz, takže se přihlaste k odběru znovu s novým.',
+  'help.guide.calendar-feed.tip.3':
+    'Kalendář ke sdílení přepne okno na druhý odkaz, který obsahuje jen názvy a data cest, ubytování, lety a vlaky, bez rezervačních kódů, poznámek a adres. Má vlastní tlačítka „Vygenerovat znovu“ a „Vypnout“, takže může jít rodině, zatímco úplný odkaz zůstane soukromý.',
 
   // widgets
   'help.guide.widgets.title': 'Výběr widgetů na přehledu',

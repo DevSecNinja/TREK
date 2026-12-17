@@ -118,7 +118,10 @@ export const PUBLIC_ROUTE_ALLOW_LIST: string[] = [
   'FeaturesController.health',
   'FeaturesController.ready',
   // Subscribable ICS feeds. The token in the path is the credential, and the
-  // calendar client polling it has no TREK session to send.
+  // calendar client polling it has no TREK session to send. The share ones
+  // serve the shareable feeds (#3418), with tokens of their own.
+  'FeedsPublicController.shareTripFeed',
+  'FeedsPublicController.shareUserFeed',
   'FeedsPublicController.tripFeed',
   'FeedsPublicController.userFeed',
   // The download link carries its own short-lived token.

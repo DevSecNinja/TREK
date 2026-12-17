@@ -1,3 +1,4 @@
+import type { CalendarFeedUrlResponse } from '@trek/shared';
 import { useEffect, useState } from 'react';
 
 // A server that has no APP_URL configured hands back a host-relative path; the
@@ -18,22 +19,30 @@ function withDayEvents(url: string, dayEvents: boolean): string {
   return `${url}${url.includes('?') ? '&' : '?'}days=0`;
 }
 
-/** Opening reads the token. Creating or changing it always takes an explicit action. */
+/**
+ * Opening reads the token. Creating or changing it always takes an explicit action.
+ *
+ * `shareable` switches the dialog to the trip's or account's second feed (#3418):
+ * its own token behind `share-token`, serving only trip names, stays and flights
+ * and trains. It never has day summaries, so its link carries no `days=0`.
+ */
 export function useIcsSubscription(endpoint: string) {
-  const tokenUrl = `${endpoint}/token`;
+  const [shareable, setShareable] = useState(false);
+  const toggleShareable = () => setShareable((on) => !on);
+  const tokenUrl = `${endpoint}/${shareable ? 'share-token' : 'token'}`;
   const [feedUrl, setFeedUrl] = useState<string | null>(null);
   const [loadedTokenUrl, setLoadedTokenUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dayEvents, setDayEvents] = useState(true);
   const toggleDayEvents = () => setDayEvents((on) => !on);
 
-  const httpsUrl = feedUrl ? withDayEvents(absolutize(feedUrl), dayEvents) : '';
+  const httpsUrl = feedUrl ? withDayEvents(absolutize(feedUrl), dayEvents || shareable) : '';
   const webcalUrl = httpsUrl ? httpsUrl.replace(/^https?:\/\//, 'webcal://') : '';
 
   useEffect(() => {
     let active = true;
     void fetch(tokenUrl, { credentials: 'include' })
-      .then(async (res) => (res.ok ? ((await res.json()) as { feed_url: string | null }).feed_url : null))
+      .then(async (res) => (res.ok ? ((await res.json()) as CalendarFeedUrlResponse).feed_url : null))
       .catch(() => null)
       .then((url) => {
         if (!active) return;
@@ -50,7 +59,7 @@ export function useIcsSubscription(endpoint: string) {
     try {
       const res = await fetch(tokenUrl, { method, credentials: 'include' });
       if (res.ok) {
-        const data = (await res.json()) as { feed_url: string | null };
+        const data = (await res.json()) as CalendarFeedUrlResponse;
         setFeedUrl(data.feed_url);
       }
     } catch {
@@ -68,5 +77,7 @@ export function useIcsSubscription(endpoint: string) {
     mutate,
     dayEvents,
     toggleDayEvents,
+    shareable,
+    toggleShareable,
   };
 }

@@ -4,7 +4,7 @@
   "src/db/repositories/Places.repository.ts": 1432,
   "src/db/repositories/Reservations.repository.ts": 1538,
   "src/db/repositories/Trips.repository.ts": 1100,
-  "src/db/repositories/Users.repository.ts": 1403,
+  "src/db/repositories/Users.repository.ts": 1402,
   "src/nest/atlas/atlas.service.ts": 1163,
   "src/nest/auth/auth.service.ts": 1114,
   "src/nest/budget/budget.service.ts": 1607,

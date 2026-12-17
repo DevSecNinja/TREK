@@ -226,5 +226,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Sự kiện tóm tắt ngày',
   'dashboard.ics.dayEventsHint':
     'Một sự kiện cả ngày cho mỗi ngày với các địa điểm và ghi chú không có giờ. Thay đổi tùy chọn này sẽ đổi liên kết, vì vậy hãy đăng ký lại bằng liên kết mới.',
+  'dashboard.ics.shareable': 'Lịch để chia sẻ',
+  'dashboard.ics.shareableHint':
+    'Một liên kết riêng chỉ gồm tên và ngày của chuyến đi, nơi lưu trú, chuyến bay và chuyến tàu. Không có mã đặt chỗ, ghi chú hay địa chỉ, nên có thể chia sẻ với gia đình.',
 };
 export default dashboard;

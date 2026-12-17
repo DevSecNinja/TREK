@@ -245,5 +245,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Dagoverzicht als afspraken',
   'dashboard.ics.dayEventsHint':
     'Een afspraak van een hele dag per dag met de plekken en notities zonder tijd. Als je dit wijzigt verandert de link, dus abonneer je opnieuw met de nieuwe link.',
+  'dashboard.ics.shareable': 'Deelbare agenda',
+  'dashboard.ics.shareableHint':
+    'Een aparte link met alleen reisnamen en data, verblijven, en vluchten en treinen. Boekingscodes, notities en adressen ontbreken, zodat hij veilig met familie te delen is.',
 };
 export default dashboard;

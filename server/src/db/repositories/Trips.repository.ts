@@ -22,7 +22,7 @@ export interface TripAccess {
  * plus the four computed/joined columns the projection adds. `feed_token`
  * is always `null` here (SQL-side blanking via `NULL AS feed_token`/its
  * Kysely equivalent, never a JS strip) — see `TripsRepository
- * .tripSelectQuery`'s docstring.
+ * .tripSelectQuery`'s docstring. `share_feed_token` is blanked the same way.
  */
 export interface TripSelectRow extends Omit<TripRawRow, 'feed_token'> {
   feed_token: null;
@@ -361,6 +361,7 @@ export class TripsRepository extends TrekRepository<Trips> {
       .selectAll('t')
       .select((eb) => [
         eb.val<string | null>(null).as('feed_token'),
+        eb.val<string | null>(null).as('share_feed_token'),
         eb.selectFrom('days as d').select((eb2) => eb2.fn.countAll<number>().as('c')).whereRef('d.trip_id', '=', 't.id').as('day_count'),
         eb.selectFrom('places as p').select((eb2) => eb2.fn.countAll<number>().as('c')).whereRef('p.trip_id', '=', 't.id').as('place_count'),
         eb.case().when('t.user_id', '=', user_id).then(1).else(0).end().as('is_owner'),
@@ -628,12 +629,12 @@ export class TripsRepository extends TrekRepository<Trips> {
    * identically (no usable token), the same collapse the legacy
    * `row?.feed_token` optional-chain already made.
    */
-  async getFeedTokenIfReachable(trip_id: number, user_id: number): Promise<string | null> {
+  async getFeedTokenIfReachable(trip_id: number, user_id: number, share = false): Promise<string | null> {
     const row = await this.accessibleTripsQuery(user_id)
-      .select(['t.feed_token'])
+      .select([share ? 't.share_feed_token as token' : 't.feed_token as token'])
       .andWhere({ id: trip_id })
-      .execute<{ feed_token: string | null } | undefined>('get', false);
-    return row ? row.feed_token : null;
+      .execute<{ token: string | null } | undefined>('get', false);
+    return row ? row.token : null;
   }
 
   /**
@@ -662,25 +663,23 @@ export class TripsRepository extends TrekRepository<Trips> {
    * TRIPREPO-041's extended cross-method parity matrix (owner/member/
    * stranger/archived).
    */
-  async setFeedTokenIfReachable(trip_id: number, user_id: number, token: string | null): Promise<number> {
+  async setFeedTokenIfReachable(trip_id: number, user_id: number, token: string | null, share = false): Promise<number> {
     return await this.nativeUpdate(
       { id: trip_id, $or: [{ user: user_id }, { trip_members_collection: { user: user_id } }] },
-      { feed_token: token },
+      share ? { share_feed_token: token } : { feed_token: token },
     );
   }
 
   /**
-   * FD9 (`feeds.service.ts::buildTripIcs`) — `SELECT id FROM trips WHERE
-   * feed_token = ?`. The anonymous credential lookup: `token` arrives
-   * untrusted, straight from the URL path, with no access check (the token
-   * itself IS the access check — `idx_trips_feed_token`'s partial UNIQUE
-   * index, `WHERE feed_token IS NOT NULL`, is what makes it a safe credential
-   * to look up by at all: a row with a NULL token can never match, so a
-   * disabled feed's old URL 404s instead of resolving to whichever trip
-   * happens to have a NULL column).
+   * FD9 (`feeds.service.ts::buildTripIcs`) — `SELECT id FROM trips WHERE feed_token = ?`. The anonymous credential
+   * lookup: `token` arrives untrusted, straight from the URL path, with no access check (the token itself IS the access
+   * check — `idx_trips_feed_token`'s partial UNIQUE index, `WHERE feed_token IS NOT NULL`, is what makes it a safe
+   * credential to look up by at all: a row with a NULL token can never match, so a disabled feed's old URL 404s instead
+   * of resolving to whichever trip happens to have a NULL column). `share` reads the shareable feed's token (#3418),
+   * indexed the same way.
    */
-  async findIdByFeedToken(token: string): Promise<number | undefined> {
-    const row = await this.findOne({ feed_token: token }, { fields: ['id'] });
+  async findIdByFeedToken(token: string, share = false): Promise<number | undefined> {
+    const row = await this.findOne(share ? { share_feed_token: token } : { feed_token: token }, { fields: ['id'] });
     return row?.id;
   }
 

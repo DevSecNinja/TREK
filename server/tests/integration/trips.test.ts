@@ -1002,22 +1002,31 @@ describe('ICS export', () => {
     expect(res.status).toBe(401);
   });
 
-  it('TRIP-025b — the trip payload never carries feed_token, not even for the owner', async () => {
-    // feed_token is the sole credential for the anonymous ICS feed. TRIP_SELECT
-    // reads `t.*`, so without the blanking it ships in every trip response and
+  it('TRIP-025b — the trip payload never carries feed_token or share_feed_token, not even for the owner', async () => {
+    // feed_token is the sole credential for the anonymous ICS feed, and
+    // share_feed_token for the shareable one (#3418). TRIP_SELECT
+    // reads `t.*`, so without the blanking they ship in every trip response and
     // gating /feed/token on share_manage would achieve nothing: any member
     // could read the value straight out of GET /api/trips/:id.
     const { user } = await makeUser(orm);
     const trip = await makeTrip(orm, user.id, { title: 'Trip' });
-    await updateRows(orm, Trips, { id: trip.id }, { feed_token: 'secret-feed-token' });
+    await updateRows(
+      orm,
+      Trips,
+      { id: trip.id },
+      { feed_token: 'secret-feed-token', share_feed_token: 'secret-share-feed-token' },
+    );
 
     const one = await request(app).get(`/api/trips/${trip.id}`).set('Cookie', authCookie(user.id));
     expect(one.status).toBe(200);
     expect(one.body.trip.feed_token ?? null).toBeNull();
+    expect(one.body.trip.share_feed_token ?? null).toBeNull();
     expect(JSON.stringify(one.body)).not.toContain('secret-feed-token');
+    expect(JSON.stringify(one.body)).not.toContain('secret-share-feed-token');
 
     const list = await request(app).get('/api/trips').set('Cookie', authCookie(user.id));
     expect(JSON.stringify(list.body)).not.toContain('secret-feed-token');
+    expect(JSON.stringify(list.body)).not.toContain('secret-share-feed-token');
   });
 });
 

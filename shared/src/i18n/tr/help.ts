@@ -160,6 +160,8 @@ const help: TranslationStrings = {
     'Bağlantıyı gizli tut: ona sahip olan herkes akışı okuyabilir. Bağlantı başkalarının eline geçerse “Yeniden oluştur” sana yeni bir bağlantı verir ve eski bağlantı çalışmaz olur. “Kapat” bağlantıyı tamamen kaldırır.',
   'help.guide.calendar-feed.tip.2':
     'Gün özeti etkinlikleri, her gün için yerlerini ve saati olmayan notlarını içeren tek bir tüm gün etkinliği ekler. Yalnızca rezervasyonları istiyorsanız kapatın. Bağlantı da onunla birlikte değişir, bu yüzden yeni bağlantıyla yeniden abone olun.',
+  'help.guide.calendar-feed.tip.3':
+    'Paylaşılabilir takvim pencereyi yalnızca gezi adlarını ve tarihlerini, konaklamaları, uçuşları ve trenleri içeren ikinci bir bağlantıya geçirir; rezervasyon kodları, notlar ve adresler yer almaz. Kendi Yeniden oluştur ve Kapat düğmeleri vardır, böylece aileye verilebilir ve tam bağlantı gizli kalır.',
 
   // widgets
   'help.guide.widgets.title': 'Pano bileşenlerini seçin',

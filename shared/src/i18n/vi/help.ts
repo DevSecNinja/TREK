@@ -153,6 +153,8 @@ const help: TranslationStrings = {
     'Hãy giữ kín liên kết: ai có liên kết cũng đọc được nguồn cấp lịch. Nếu liên kết bị lộ, bấm “Tạo lại” để lấy liên kết mới, liên kết cũ sẽ ngừng hoạt động. “Tắt” sẽ xóa hẳn liên kết.',
   'help.guide.calendar-feed.tip.2':
     '“Sự kiện tóm tắt ngày” thêm mỗi ngày một sự kiện cả ngày, kèm các địa điểm và ghi chú không có giờ. Hãy tắt nó nếu bạn chỉ muốn các đặt chỗ. Liên kết sẽ đổi theo, nên bạn cần đăng ký lại bằng liên kết mới.',
+  'help.guide.calendar-feed.tip.3':
+    'Lịch để chia sẻ chuyển hộp thoại sang một liên kết thứ hai chỉ gồm tên và ngày của chuyến đi, nơi lưu trú, chuyến bay và chuyến tàu, không có mã đặt chỗ, ghi chú hay địa chỉ. Liên kết này có Tạo lại và Tắt riêng, nên có thể đưa cho gia đình trong khi liên kết đầy đủ vẫn riêng tư.',
 
   // widgets
   'help.guide.widgets.title': 'Chọn tiện ích cho bảng điều khiển',

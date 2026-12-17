@@ -245,5 +245,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Esdeveniments de resum del dia',
   'dashboard.ics.dayEventsHint':
     'Un esdeveniment de dia sencer per a cada dia amb els llocs i les notes sense hora. Canviar-ho canvia l’enllaç, així que torna a subscriure’t amb el nou.',
+  'dashboard.ics.shareable': 'Calendari per compartir',
+  'dashboard.ics.shareableHint':
+    'Un enllaç a part amb només els noms i les dates dels viatges, els allotjaments i els vols i trens. Deixa fora codis de reserva, notes i adreces, així que es pot compartir amb la família.',
 };
 export default dashboard;

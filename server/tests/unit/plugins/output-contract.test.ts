@@ -67,7 +67,7 @@ describe('the contract table', () => {
   });
 
   it('OUTCONTRACT-UNIT-004 a trip withholds its feed token and stored tag data', () => {
-    expect(contractOf('trip').withheld).toEqual(['feed_token', 'tags_json']);
+    expect(contractOf('trip').withheld).toEqual(['feed_token', 'share_feed_token', 'tags_json']);
     expect(pluginEntityFields('user')).toEqual(['id', 'username', 'display_name', 'avatar']);
   });
 

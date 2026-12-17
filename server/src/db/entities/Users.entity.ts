@@ -146,6 +146,7 @@ export class Users {
   display_name?: string | null;
   immich_allow_insecure_tls: number & Opt = 0;
   email_self_asserted: number & Opt = 0;
+  share_feed_token?: string | null;
   ai_connections_collection = new Collection<AiConnections>(this);
   assignment_participants_collection = new Collection<AssignmentParticipants>(this);
   assistant_attachments_collection = new Collection<AssistantAttachments>(this);
@@ -264,6 +265,11 @@ export const UsersSchema = defineEntity({
   repository: () => UsersRepository,
   uniques: [
     {
+      name: 'idx_users_share_feed_token',
+      where: 'share_feed_token IS NOT NULL',
+      properties: ['share_feed_token'],
+    },
+    {
       name: 'idx_users_feed_token',
       where: 'feed_token IS NOT NULL',
       properties: ['feed_token'],
@@ -317,6 +323,7 @@ export const UsersSchema = defineEntity({
     display_name: p.text().nullable(),
     immich_allow_insecure_tls: p.integer().default(0),
     email_self_asserted: p.integer().default(0),
+    share_feed_token: p.text().nullable(),
     ai_connections_collection: () => p.oneToMany(AiConnections).mappedBy('user').hidden(),
     assignment_participants_collection: () => p.oneToMany(AssignmentParticipants).mappedBy('user').hidden(),
     assistant_attachments_collection: () => p.oneToMany(AssistantAttachments).mappedBy('user').hidden(),

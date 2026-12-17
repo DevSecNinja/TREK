@@ -50,6 +50,7 @@ export interface UserRow {
   must_change_password: number | null;
   password_version: number;
   feed_token: string | null;
+  share_feed_token: string | null;
   is_guest: number;
   created_at: string | null;
   updated_at: string | null;
@@ -1168,34 +1169,31 @@ export class UsersRepository extends TrekRepository<Users> {
   // ---------------------------------------------------------------------
 
   /** FD5 (`feeds.service.ts::getUserToken`, also the probe inside `generateUserToken`) — `SELECT feed_token FROM users WHERE id = ?`. */
-  async getFeedToken(id: number): Promise<string | null> {
-    const row = await this.findOne({ id }, { fields: ['feed_token'] });
-    return row?.feed_token ?? null;
+  async getFeedToken(id: number, share = false): Promise<string | null> {
+    const row = await this.findOne({ id }, { fields: ['feed_token', 'share_feed_token'] });
+    return (share ? row?.share_feed_token : row?.feed_token) ?? null;
   }
 
   /**
-   * FD6/FD7/FD8 (`generateUserToken`/`rotateUserToken`/`disableUserToken`) —
-   * ONE method for the three: `UPDATE users SET feed_token = ? WHERE id =
-   * ?`, `token: null` for disable. Unlike the trip token's
-   * `setFeedTokenIfReachable`, there is no reachability predicate to fold in
-   * here — the legacy statement is scoped by `id` alone (the acting user's
-   * own row, already resolved from the JWT), so a plain `nativeUpdate`
-   * suffices.
+   * FD6/FD7/FD8 (`generateUserToken`/`rotateUserToken`/`disableUserToken`) — ONE method for the three: `UPDATE users
+   * SET feed_token = ? WHERE id = ?`, `token: null` for disable. Unlike the trip token's `setFeedTokenIfReachable`,
+   * there is no reachability predicate to fold in here — the legacy statement is scoped by `id` alone (the acting
+   * user's own row, already resolved from the JWT), so a plain `nativeUpdate` suffices. `share` writes the shareable
+   * feed's token instead (#3418).
    */
-  async setFeedToken(id: number, token: string | null): Promise<void> {
-    await this.nativeUpdate({ id }, { feed_token: token });
+  async setFeedToken(id: number, token: string | null, share = false): Promise<void> {
+    await this.nativeUpdate({ id }, share ? { share_feed_token: token } : { feed_token: token });
   }
 
   /**
-   * FD10 (`feeds.service.ts::buildUserIcs`) — `SELECT id, username FROM
-   * users WHERE feed_token = ?`. The anonymous all-trips credential lookup —
-   * same shape as `TripsRepository.findIdByFeedToken` (FD9): `token` is
-   * untrusted, and `idx_users_feed_token`'s partial UNIQUE index (`WHERE
-   * feed_token IS NOT NULL`) is what makes a disabled feed's old token 404
-   * instead of matching a row whose column happens to be NULL.
+   * FD10 (`feeds.service.ts::buildUserIcs`) — `SELECT id, username FROM users WHERE feed_token = ?`. The anonymous
+   * all-trips credential lookup — same shape as `TripsRepository.findIdByFeedToken` (FD9): `token` is untrusted, and
+   * `idx_users_feed_token`'s partial UNIQUE index (`WHERE feed_token IS NOT NULL`) is what makes a disabled feed's old
+   * token 404 instead of matching a row whose column happens to be NULL. `share` reads the shareable feed's token.
    */
-  async findIdAndUsernameByFeedToken(token: string): Promise<{ id: number; username: string } | undefined> {
-    const row = await this.findOne({ feed_token: token }, { fields: ['id', 'username'] });
+  async findIdAndUsernameByFeedToken(token: string, share = false): Promise<{ id: number; username: string } | undefined> {
+    const where = share ? { share_feed_token: token } : { feed_token: token };
+    const row = await this.findOne(where, { fields: ['id', 'username'] });
     return row ? { id: row.id, username: row.username } : undefined;
   }
 

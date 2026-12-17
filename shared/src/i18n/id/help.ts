@@ -158,6 +158,8 @@ const help: TranslationStrings = {
     'Rahasiakan tautannya: siapa pun yang memilikinya bisa membaca feed itu. Jika tautan sampai ke orang lain, “Buat ulang” memberimu tautan baru dan tautan lama tidak berfungsi lagi. “Matikan” menghapus tautannya sepenuhnya.',
   'help.guide.calendar-feed.tip.2':
     '“Acara ringkasan hari” menambahkan satu acara seharian untuk setiap hari, berisi tempat-tempatnya dan catatan yang tidak punya jam. Matikan jika kamu hanya ingin pemesanannya. Tautannya ikut berubah, jadi berlangganan lagi dengan tautan yang baru.',
+  'help.guide.calendar-feed.tip.3':
+    'Kalender untuk dibagikan mengalihkan dialog ke tautan kedua yang hanya berisi nama dan tanggal perjalanan, penginapan, serta penerbangan dan kereta, tanpa kode pemesanan, catatan, atau alamat. Tautan ini punya Buat ulang dan Matikan sendiri, jadi bisa diberikan ke keluarga sementara tautan lengkap tetap pribadi.',
 
   // widgets
   'help.guide.widgets.title': 'Pilih widget dasbor',

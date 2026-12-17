@@ -242,5 +242,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Dagsöversikt som händelser',
   'dashboard.ics.dayEventsHint':
     'En heldagshändelse per dag med platserna och anteckningarna utan tid. Om du ändrar detta ändras länken, så prenumerera igen med den nya länken.',
+  'dashboard.ics.shareable': 'Delbar kalender',
+  'dashboard.ics.shareableHint':
+    'En separat länk med bara resornas namn och datum, boenden samt flyg och tåg. Bokningskoder, anteckningar och adresser utelämnas, så den kan delas med familjen.',
 };
 export default dashboard;

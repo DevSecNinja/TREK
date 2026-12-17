@@ -161,6 +161,8 @@ const help: TranslationStrings = {
     'Der Link ist geheim: Wer ihn hat, kann den Feed lesen. Ist er in falsche Hände geraten, bekommst du mit „Neu erzeugen“ einen neuen Link, und der alte funktioniert nicht mehr; „Ausschalten“ entfernt ihn ganz.',
   'help.guide.calendar-feed.tip.2':
     '„Tagesübersicht als Termine“ legt für jeden Tag einen ganztägigen Termin mit seinen Orten und den Notizen ohne Uhrzeit an. Schalte es aus, wenn du nur die Buchungen willst. Dabei ändert sich auch der Link, abonniere also den neuen.',
+  'help.guide.calendar-feed.tip.3':
+    'Teilbarer Kalender schaltet den Dialog auf einen zweiten Link um, der nur Reisenamen und Daten, Unterkünfte sowie Flüge und Züge enthält, ohne Buchungscodes, Notizen und Adressen. Er hat eigene Schaltflächen „Neu erzeugen“ und „Ausschalten“, damit er an die Familie gehen kann, während der vollständige Link privat bleibt.',
 
   // widgets
   'help.guide.widgets.title': 'Dashboard-Widgets auswählen',

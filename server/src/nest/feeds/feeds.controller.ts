@@ -7,10 +7,12 @@ import { Public } from '../auth-core/public.decorator';
 import { TripCalendarQueryDto } from '../calendar/calendar.contract';
 import { calendarOptionsFromQuery } from '../calendar/calendar.service';
 import { contentDisposition } from '../common/content-disposition';
+import { ResponseContract } from '../common/response-contract';
 import { RequirePermission, TripAccessGuard } from '../permissions/trip-access.guard';
 import { Trip } from '../permissions/trip.decorator';
 import { FeedsService } from './feeds.service';
 import { Controller, Delete, Get, Param, Post, Put, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { calendarFeedUrlResponseSchema } from '@trek/shared';
 
 import type { Request, Response } from 'express';
 
@@ -27,10 +29,27 @@ function resolveFeedBase(req: Request): string {
   return host ? `${req.protocol}://${host}` : '';
 }
 
+/** Answers a feed request with the calendar, or with 404 for a token that matches no feed. */
+function sendFeed(res: Response, ics: string | undefined, disposition: string): void {
+  if (ics === undefined) {
+    res.status(404).json({ error: 'Feed not found' });
+    return;
+  }
+  res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+  res.setHeader('Content-Disposition', disposition);
+  res.setHeader('Cache-Control', 'no-cache, no-store');
+  res.setHeader('X-Published-TTL', 'PT1H');
+  res.send(ics);
+}
+
 /**
  * Public subscribable ICS feed endpoints — no auth required.
  * The secret token in the URL acts as the access credential. `?days=0` leaves
  * the per-day summaries out of the feed (#2602); the subscribe dialog adds it.
+ *
+ * The `share/` routes serve the shareable feeds (#3418): their own tokens, and
+ * only the trip, its stays and its flights and trains. They take no query, so
+ * nothing in the URL can widen what they serve.
  */
 @Controller('api/feed')
 @Public('the secret token in the feed URL is the credential; calendar clients never send a session')
@@ -44,15 +63,7 @@ export class FeedsPublicController {
     @Res() res: Response,
   ): Promise<void> {
     const result = await this.feeds.buildTripIcs(token, calendarOptionsFromQuery(query));
-    if (!result) {
-      res.status(404).json({ error: 'Feed not found' });
-      return;
-    }
-    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-    res.setHeader('Content-Disposition', contentDisposition(result.filename, 'inline'));
-    res.setHeader('Cache-Control', 'no-cache, no-store');
-    res.setHeader('X-Published-TTL', 'PT1H');
-    res.send(result.ics);
+    sendFeed(res, result?.ics, result ? contentDisposition(result.filename, 'inline') : '');
   }
 
   @Get('user/:token.ics')
@@ -62,15 +73,21 @@ export class FeedsPublicController {
     @Res() res: Response,
   ): Promise<void> {
     const result = await this.feeds.buildUserIcs(token, calendarOptionsFromQuery(query));
-    if (!result) {
-      res.status(404).json({ error: 'Feed not found' });
-      return;
-    }
-    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-    res.setHeader('Content-Disposition', `inline; filename="all-trips.ics"`);
-    res.setHeader('Cache-Control', 'no-cache, no-store');
-    res.setHeader('X-Published-TTL', 'PT1H');
-    res.send(result.ics);
+    sendFeed(res, result?.ics, `inline; filename="all-trips.ics"`);
+  }
+
+  // response-contract-exempt: writes the calendar through @Res(), like the full feeds above
+  @Get('share/trip/:token.ics')
+  async shareTripFeed(@Param('token') token: string, @Res() res: Response): Promise<void> {
+    const result = await this.feeds.buildTripIcs(token, {}, 'share');
+    sendFeed(res, result?.ics, result ? contentDisposition(result.filename, 'inline') : '');
+  }
+
+  // response-contract-exempt: writes the calendar through @Res(), like the full feeds above
+  @Get('share/user/:token.ics')
+  async shareUserFeed(@Param('token') token: string, @Res() res: Response): Promise<void> {
+    const result = await this.feeds.buildUserIcs(token, {}, 'share');
+    sendFeed(res, result?.ics, `inline; filename="all-trips.ics"`);
   }
 }
 
@@ -122,6 +139,34 @@ export class TripFeedTokenController {
     await this.feeds.disableTripToken(trip.id, user.id);
     return { feed_url: null };
   }
+
+  // The shareable feed's token (#3418), managed exactly like the full one and
+  // under the same permission: it is a second anonymous read of the trip.
+
+  @Get('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async getShare(@CurrentUser() user: User, @Trip() trip: TripAccess, @Req() req: Request) {
+    return await this.feeds.getTripToken(trip.id, user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Post('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async generateShare(@CurrentUser() user: User, @Trip() trip: TripAccess, @Req() req: Request) {
+    return await this.feeds.generateTripToken(trip.id, user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Put('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async rotateShare(@CurrentUser() user: User, @Trip() trip: TripAccess, @Req() req: Request) {
+    return await this.feeds.rotateTripToken(trip.id, user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Delete('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async disableShare(@CurrentUser() user: User, @Trip() trip: TripAccess) {
+    await this.feeds.disableTripToken(trip.id, user.id, 'share');
+    return { feed_url: null };
+  }
 }
 
 /**
@@ -151,6 +196,33 @@ export class UserFeedTokenController {
   @Delete('token')
   async disable(@CurrentUser() user: User) {
     await this.feeds.disableUserToken(user.id);
+    return { feed_url: null };
+  }
+
+  // The shareable all-trips feed's token (#3418).
+
+  @Get('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async getShare(@CurrentUser() user: User, @Req() req: Request) {
+    return await this.feeds.getUserToken(user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Post('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async generateShare(@CurrentUser() user: User, @Req() req: Request) {
+    return await this.feeds.generateUserToken(user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Put('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async rotateShare(@CurrentUser() user: User, @Req() req: Request) {
+    return await this.feeds.rotateUserToken(user.id, resolveFeedBase(req), 'share');
+  }
+
+  @Delete('share-token')
+  @ResponseContract(calendarFeedUrlResponseSchema)
+  async disableShare(@CurrentUser() user: User) {
+    await this.feeds.disableUserToken(user.id, 'share');
     return { feed_url: null };
   }
 }

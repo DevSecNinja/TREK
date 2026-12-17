@@ -162,6 +162,8 @@ const help: TranslationStrings = {
     'Linki gizli saxlayın: ona sahib olan hər kəs təqvim axınını oxuya bilər. Başqaları onu əldə edibsə, «Yenidən yarat» sizə yeni link verir, köhnəsi isə işləmir. «Söndür» linki tamamilə silir.',
   'help.guide.calendar-feed.tip.2':
     '«Günün icmalı tədbirləri» hər gün üçün məkanları və vaxtı olmayan qeydləri ilə bir tam günlük tədbir əlavə edir. Yalnız rezervasiyalar lazımdırsa, onu söndürün. Link də onunla birlikdə dəyişir, ona görə yeni linkə yenidən abunə olun.',
+  'help.guide.calendar-feed.tip.3':
+    'Paylaşıla bilən təqvim pəncərəni yalnız səyahət adları və tarixləri, qalma yerləri, uçuşlar və qatarlardan ibarət ikinci keçidə keçirir; rezervasiya kodları, qeydlər və ünvanlar olmur. Onun öz Yenidən yarat və Söndür düymələri var, ona görə də ailəyə verilə bilər, tam keçid isə şəxsi qalır.',
 
   // widgets
   'help.guide.widgets.title': 'İdarə paneli vidcetlərini seçmək',

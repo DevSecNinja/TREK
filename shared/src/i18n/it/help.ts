@@ -162,6 +162,8 @@ const help: TranslationStrings = {
     'Tieni il link riservato: chiunque lo abbia può leggere il feed. Se finisce nelle mani di altri, «Rigenera» crea un nuovo link e quello vecchio smette di funzionare. «Disattiva» rimuove del tutto il link.',
   'help.guide.calendar-feed.tip.2':
     "«Eventi di riepilogo del giorno» aggiunge un evento per l'intera giornata per ogni giorno, con i suoi luoghi e le note senza orario. Disattivalo se vuoi solo le prenotazioni. Il link cambia di conseguenza, quindi iscriviti di nuovo con quello nuovo.",
+  'help.guide.calendar-feed.tip.3':
+    'Calendario condivisibile passa la finestra a un secondo link che contiene solo nomi e date dei viaggi, alloggi, voli e treni, senza codici di prenotazione, note o indirizzi. Ha i suoi pulsanti «Rigenera» e «Disattiva», così può andare alla famiglia mentre il link completo resta privato.',
 
   // widgets
   'help.guide.widgets.title': 'Scegliere i widget della dashboard',

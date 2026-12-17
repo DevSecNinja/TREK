@@ -342,6 +342,46 @@ describe('calendar feed tools, the lean variant (#2602)', () => {
   });
 });
 
+describe('calendar feed tools, the shareable feed (#3418)', () => {
+  it('manage a trip share feed with its own token and leave the full feed alone', async () => {
+    const { user } = await makeUser(orm);
+    const trip = await makeTrip(orm, user.id);
+    await withHarness(user.id, async (h) => {
+      const call = async (name: string, args: Record<string, unknown>) =>
+        payload<FeedResult>(await h.client.callTool({ name, arguments: args }));
+      await call('enable_trip_calendar_feed', { tripId: trip.id });
+      const full = await tripToken(trip.id);
+
+      expect((await call('get_trip_calendar_feed', { tripId: trip.id, shareable: true })).feed_url).toBeNull();
+      const on = await call('enable_trip_calendar_feed', { tripId: trip.id, shareable: true });
+      const share = (await findRow(orm, Trips, { id: trip.id }))?.share_feed_token;
+      expect(on.feed_url).toBe(`${BASE}/api/feed/share/trip/${share}.ics`);
+      expect(share).not.toBe(full);
+
+      const rotated = await call('rotate_trip_calendar_feed', { tripId: trip.id, shareable: true });
+      expect(rotated.feed_url).not.toBe(on.feed_url);
+      expect((await call('disable_trip_calendar_feed', { tripId: trip.id, shareable: true })).feed_url).toBeNull();
+      expect((await findRow(orm, Trips, { id: trip.id }))?.share_feed_token).toBeNull();
+      expect(await tripToken(trip.id)).toBe(full);
+    });
+  });
+
+  it('manage the all-trips share feed with its own token', async () => {
+    const { user } = await makeUser(orm);
+    await withHarness(user.id, async (h) => {
+      const call = async (name: string, args: Record<string, unknown>) =>
+        payload<FeedResult>(await h.client.callTool({ name, arguments: args }));
+      const on = await call('enable_all_trips_calendar_feed', { shareable: true });
+      const share = (await findRow(orm, Users, { id: user.id }))?.share_feed_token;
+      expect(on.feed_url).toBe(`${BASE}/api/feed/share/user/${share}.ics`);
+      expect((await call('get_all_trips_calendar_feed', { shareable: true })).feed_url).toBe(on.feed_url);
+      expect(await userToken(user.id)).toBeNull();
+      expect((await call('disable_all_trips_calendar_feed', { shareable: true })).feed_url).toBeNull();
+      expect((await findRow(orm, Users, { id: user.id }))?.share_feed_token).toBeNull();
+    });
+  });
+});
+
 describe('all-trips calendar feed gates', () => {
   it.each(['enable_all_trips_calendar_feed', 'rotate_all_trips_calendar_feed', 'disable_all_trips_calendar_feed'])(
     '%s refuses a demo account',

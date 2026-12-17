@@ -17,9 +17,26 @@ const ninetyDaysAgo = () => {
   return d.toISOString().slice(0, 10);
 };
 
-function feedUrl(token: string, scope: 'trip' | 'user', base: string): string {
-  return `${base.replace(/\/$/, '')}/api/feed/${scope}/${token}.ics`;
+function feedUrl(token: string, scope: 'trip' | 'user', base: string, kind: FeedKind = 'full'): string {
+  const prefix = kind === 'share' ? 'share/' : '';
+  return `${base.replace(/\/$/, '')}/api/feed/${prefix}${scope}/${token}.ics`;
 }
+
+/**
+ * Which of a trip's or an account's two feeds a call is about: the full one, or
+ * the shareable one with minimal details (#3418). Each has its own token, so a
+ * shared link cannot be edited back into the full feed.
+ */
+export type FeedKind = 'full' | 'share';
+
+/**
+ * What the shareable feed always serves, whatever the URL asks for: the trip,
+ * its stays and its flights and trains, without the day summaries.
+ */
+const SHARE_FEED_OPTIONS: TripCalendarOptions = { minimal: true, dayEvents: false };
+
+const calendarOptionsFor = (kind: FeedKind, options: TripCalendarOptions): TripCalendarOptions =>
+  kind === 'share' ? SHARE_FEED_OPTIONS : options;
 
 @Injectable()
 export class FeedsService {
@@ -31,9 +48,14 @@ export class FeedsService {
 
   // ── Trip feed token ─────────────────────────────────────────────────────
 
-  async getTripToken(tripId: number, userId: number, base: string): Promise<{ feed_url: string | null }> {
-    const token = await this.tripsRepo.getFeedTokenIfReachable(tripId, userId);
-    return { feed_url: token ? feedUrl(token, 'trip', base) : null };
+  async getTripToken(
+    tripId: number,
+    userId: number,
+    base: string,
+    kind: FeedKind = 'full',
+  ): Promise<{ feed_url: string | null }> {
+    const token = await this.tripsRepo.getFeedTokenIfReachable(tripId, userId, kind === 'share');
+    return { feed_url: token ? feedUrl(token, 'trip', base, kind) : null };
   }
 
   /**
@@ -49,61 +71,73 @@ export class FeedsService {
    * as the legacy service behaved, not "fixed" here. See the task report for
    * the one-line fix proposal.
    */
-  async generateTripToken(tripId: number, userId: number, base: string): Promise<{ feed_url: string }> {
-    const existing = await this.tripsRepo.getFeedTokenIfReachable(tripId, userId);
-    if (existing) return { feed_url: feedUrl(existing, 'trip', base) };
+  async generateTripToken(
+    tripId: number,
+    userId: number,
+    base: string,
+    kind: FeedKind = 'full',
+  ): Promise<{ feed_url: string }> {
+    const existing = await this.tripsRepo.getFeedTokenIfReachable(tripId, userId, kind === 'share');
+    if (existing) return { feed_url: feedUrl(existing, 'trip', base, kind) };
     const token = randomUUID();
-    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, token);
-    return { feed_url: feedUrl(token, 'trip', base) };
+    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, token, kind === 'share');
+    return { feed_url: feedUrl(token, 'trip', base, kind) };
   }
 
   /** Rotate: always issue a fresh token, invalidating the previous URL. */
-  async rotateTripToken(tripId: number, userId: number, base: string): Promise<{ feed_url: string }> {
+  async rotateTripToken(
+    tripId: number,
+    userId: number,
+    base: string,
+    kind: FeedKind = 'full',
+  ): Promise<{ feed_url: string }> {
     const token = randomUUID();
-    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, token);
-    return { feed_url: feedUrl(token, 'trip', base) };
+    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, token, kind === 'share');
+    return { feed_url: feedUrl(token, 'trip', base, kind) };
   }
 
   /** Disable: clear the token so the public URL stops resolving. */
-  async disableTripToken(tripId: number, userId: number): Promise<void> {
-    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, null);
+  async disableTripToken(tripId: number, userId: number, kind: FeedKind = 'full'): Promise<void> {
+    await this.tripsRepo.setFeedTokenIfReachable(tripId, userId, null, kind === 'share');
   }
 
   // ── User (all-trips) feed token ──────────────────────────────────────────
 
-  async getUserToken(userId: number, base: string): Promise<{ feed_url: string | null }> {
-    const token = await this.usersRepo.getFeedToken(userId);
-    return { feed_url: token ? feedUrl(token, 'user', base) : null };
+  async getUserToken(userId: number, base: string, kind: FeedKind = 'full'): Promise<{ feed_url: string | null }> {
+    const token = await this.usersRepo.getFeedToken(userId, kind === 'share');
+    return { feed_url: token ? feedUrl(token, 'user', base, kind) : null };
   }
 
-  async generateUserToken(userId: number, base: string): Promise<{ feed_url: string }> {
-    const existing = await this.getUserToken(userId, base);
+  async generateUserToken(userId: number, base: string, kind: FeedKind = 'full'): Promise<{ feed_url: string }> {
+    const existing = await this.getUserToken(userId, base, kind);
     if (existing.feed_url) return { feed_url: existing.feed_url };
     const token = randomUUID();
-    await this.usersRepo.setFeedToken(userId, token);
-    return { feed_url: feedUrl(token, 'user', base) };
+    await this.usersRepo.setFeedToken(userId, token, kind === 'share');
+    return { feed_url: feedUrl(token, 'user', base, kind) };
   }
 
-  async rotateUserToken(userId: number, base: string): Promise<{ feed_url: string }> {
+  async rotateUserToken(userId: number, base: string, kind: FeedKind = 'full'): Promise<{ feed_url: string }> {
     const token = randomUUID();
-    await this.usersRepo.setFeedToken(userId, token);
-    return { feed_url: feedUrl(token, 'user', base) };
+    await this.usersRepo.setFeedToken(userId, token, kind === 'share');
+    return { feed_url: feedUrl(token, 'user', base, kind) };
   }
 
-  async disableUserToken(userId: number): Promise<void> {
-    await this.usersRepo.setFeedToken(userId, null);
+  async disableUserToken(userId: number, kind: FeedKind = 'full'): Promise<void> {
+    await this.usersRepo.setFeedToken(userId, null, kind === 'share');
   }
 
   // ── ICS generation ───────────────────────────────────────────────────────
 
+  /** `kind` 'share' looks the token up among the shareable feeds and ignores `options`. */
   async buildTripIcs(
     token: string,
     options: TripCalendarOptions = {},
+    kind: FeedKind = 'full',
   ): Promise<{ ics: string; filename: string } | null> {
-    const tripId = await this.tripsRepo.findIdByFeedToken(token);
+    const tripId = await this.tripsRepo.findIdByFeedToken(token, kind === 'share');
     if (tripId === undefined) return null;
     try {
-      const cal = await this.calendar.buildTripCalendar(tripId, options);
+      const cal = await this.calendar.buildTripCalendar(tripId, calendarOptionsFor(kind, options));
       // Same document as the one-time download, plus the subscription refresh
       // hints so clients re-fetch hourly. Assembled from the calendar's parts
       // rather than string-surgeried into the finished text.
@@ -124,9 +158,11 @@ export class FeedsService {
   async buildUserIcs(
     token: string,
     options: TripCalendarOptions = {},
+    kind: FeedKind = 'full',
   ): Promise<{ ics: string; calName: string } | null> {
-    const user = await this.usersRepo.findIdAndUsernameByFeedToken(token);
+    const user = await this.usersRepo.findIdAndUsernameByFeedToken(token, kind === 'share');
     if (!user) return null;
+    const tripOptions = calendarOptionsFor(kind, options);
 
     const cutoff = ninetyDaysAgo();
     // "All Trips" means every trip the user can open — trips they own AND trips shared with
@@ -150,7 +186,7 @@ export class FeedsService {
     let events = '';
     for (const id of tripIds) {
       try {
-        const cal = await this.calendar.buildTripCalendar(id, options);
+        const cal = await this.calendar.buildTripCalendar(id, tripOptions);
         for (const [tzid, block] of cal.timezones) {
           if (!zones.has(tzid)) zones.set(tzid, block);
         }

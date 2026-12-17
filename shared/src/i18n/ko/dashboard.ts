@@ -224,5 +224,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': '일별 개요 일정',
   'dashboard.ics.dayEventsHint':
     '시간이 없는 장소와 메모를 담은 종일 일정을 하루마다 추가합니다. 이 설정을 바꾸면 링크가 바뀌므로 새 링크로 다시 구독하세요.',
+  'dashboard.ics.shareable': '공유용 캘린더',
+  'dashboard.ics.shareableHint':
+    '여행 이름과 날짜, 숙소, 항공편과 열차만 담은 별도 링크입니다. 예약 번호, 메모, 주소가 빠져 있어 가족과 안심하고 공유할 수 있습니다.',
 };
 export default dashboard;

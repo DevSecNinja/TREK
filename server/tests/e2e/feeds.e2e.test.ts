@@ -396,4 +396,118 @@ describe('Calendar-feed e2e (real auth guard + temp SQLite)', () => {
     // VTIMEZONE must precede the VEVENT that references it.
     expect(res.text.indexOf('BEGIN:VTIMEZONE')).toBeLessThan(res.text.indexOf('BEGIN:VEVENT'));
   });
+
+  // ── Shareable feeds (#3418) ────────────────────────────────────────────────
+
+  /** The token at the end of a shareable feed url, failing the case when the url has none. */
+  function shareToken(url: string, kind: 'trip' | 'user'): string {
+    const token = new RegExp(`/api/feed/share/${kind}/([0-9a-f-]+)[.]ics$`).exec(url)?.[1];
+    if (!token) throw new Error(`no shareable ${kind} feed token in ${url}`);
+    return token;
+  }
+
+  it('trip share token: its own URL, idempotent, and rotating or turning it off leaves the full feed alone', async () => {
+    const { user: owner } = createUser(db);
+    const trip = createTrip(db, owner.id, { start_date: '2026-01-01', end_date: '2099-01-01' });
+    const cookie = sessionCookie(owner.id);
+    const before = await request(server).get(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie);
+    expect(before.status).toBe(200);
+    expect(before.body).toEqual({ feed_url: null });
+
+    const full = feedToken(
+      (await request(server).post(`/api/trips/${trip.id}/feed/token`).set('Cookie', cookie)).body.feed_url,
+      'trip',
+    );
+    const first = await request(server).post(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie);
+    expect(first.status).toBe(201);
+    expect(first.body.feed_url).toMatch(new RegExp(`^${BASE}/api/feed/share/trip/[0-9a-f-]+\\.ics$`));
+    const share = shareToken(first.body.feed_url, 'trip');
+    expect(share).not.toBe(full);
+    const again = await request(server).post(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie);
+    expect(again.body.feed_url).toBe(first.body.feed_url);
+
+    const rotated = shareToken(
+      (await request(server).put(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie)).body.feed_url,
+      'trip',
+    );
+    expect(rotated).not.toBe(share);
+    expect((await request(server).get(`/api/feed/share/trip/${share}.ics`)).status).toBe(404);
+    expect((await request(server).get(`/api/feed/share/trip/${rotated}.ics`)).status).toBe(200);
+
+    const del = await request(server).delete(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie);
+    expect(del.body).toEqual({ feed_url: null });
+    expect((await request(server).get(`/api/feed/share/trip/${rotated}.ics`)).status).toBe(404);
+    expect((await request(server).get(`/api/feed/trip/${full}.ics`)).status).toBe(200);
+    expect((await findRow(orm, Trips, { id: trip.id }))?.feed_token).toBe(full);
+  });
+
+  it('a full feed token does not open the shareable feed, and a shareable one does not open the full feed', async () => {
+    const { user: owner } = createUser(db);
+    const trip = createTrip(db, owner.id, { start_date: '2026-01-01', end_date: '2099-01-01' });
+    const cookie = sessionCookie(owner.id);
+    const full = feedToken(
+      (await request(server).post(`/api/trips/${trip.id}/feed/token`).set('Cookie', cookie)).body.feed_url,
+      'trip',
+    );
+    const share = shareToken(
+      (await request(server).post(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie)).body.feed_url,
+      'trip',
+    );
+    expect((await request(server).get(`/api/feed/share/trip/${full}.ics`)).status).toBe(404);
+    expect((await request(server).get(`/api/feed/trip/${share}.ics`)).status).toBe(404);
+
+    const user = shareToken(
+      (await request(server).post('/api/feed/user/share-token').set('Cookie', cookie)).body.feed_url,
+      'user',
+    );
+    expect((await request(server).get(`/api/feed/user/${user}.ics`)).status).toBe(404);
+    expect((await request(server).get(`/api/feed/share/trip/${user}.ics`)).status).toBe(404);
+  });
+
+  it('the shareable feeds always ask for the minimal calendar, whatever the query says', async () => {
+    const { user: owner } = createUser(db);
+    const trip = createTrip(db, owner.id, { start_date: '2026-01-01', end_date: '2099-01-01' });
+    const cookie = sessionCookie(owner.id);
+    const share = shareToken(
+      (await request(server).post(`/api/trips/${trip.id}/feed/share-token`).set('Cookie', cookie)).body.feed_url,
+      'trip',
+    );
+    const res = await request(server).get(`/api/feed/share/trip/${share}.ics?days=1`);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/calendar');
+    expect(res.text).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT1H');
+    expect(buildTripCalendar).toHaveBeenCalledWith(trip.id, { minimal: true, dayEvents: false });
+
+    buildTripCalendar.mockClear();
+    const gen = await request(server).post('/api/feed/user/share-token').set('Cookie', cookie);
+    expect(gen.status).toBe(201);
+    const user = shareToken(gen.body.feed_url, 'user');
+    expect((await request(server).get(`/api/feed/share/user/${user}.ics?days=1`)).status).toBe(200);
+    expect(buildTripCalendar).toHaveBeenCalledWith(trip.id, { minimal: true, dayEvents: false });
+
+    const off = await request(server).delete('/api/feed/user/share-token').set('Cookie', cookie);
+    expect(off.body).toEqual({ feed_url: null });
+    expect((await request(server).get(`/api/feed/share/user/${user}.ics`)).status).toBe(404);
+  });
+
+  it('403 on the trip share token for a member without share_manage, 404 for a stranger', async () => {
+    const { user: owner } = createUser(db);
+    const { user: member } = createUser(db);
+    const { user: stranger } = createUser(db);
+    const trip = createTrip(db, owner.id, { start_date: '2026-01-01', end_date: '2099-01-01' });
+    addTripMember(db, trip.id, member.id);
+    const url = `/api/trips/${trip.id}/feed/share-token`;
+    const asUser = (id: number) => {
+      const cookie = sessionCookie(id);
+      return Promise.all([
+        request(server).get(url).set('Cookie', cookie),
+        request(server).post(url).set('Cookie', cookie),
+        request(server).put(url).set('Cookie', cookie),
+        request(server).delete(url).set('Cookie', cookie),
+      ]);
+    };
+    expect((await asUser(member.id)).map((res) => res.status)).toEqual([403, 403, 403, 403]);
+    expect((await asUser(stranger.id)).map((res) => res.status)).toEqual([404, 404, 404, 404]);
+    expect((await findRow(orm, Trips, { id: trip.id }))?.share_feed_token).toBeNull();
+  });
 });

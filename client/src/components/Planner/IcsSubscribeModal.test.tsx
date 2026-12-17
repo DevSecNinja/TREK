@@ -1,4 +1,4 @@
-// FE-PLANNER-ICS-001 to FE-PLANNER-ICS-018
+// FE-PLANNER-ICS-001 to FE-PLANNER-ICS-019
 import { render, screen, fireEvent, waitFor } from '../../../tests/helpers/render';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,7 @@ import MIcsSubscribeSheet from '../../mobile/screens/trip/sheets/MIcsSubscribeSh
 
 const ENDPOINT = '/api/trips/9/feed';
 const TOKEN_URL = `${ENDPOINT}/token`;
+const SHARE_TOKEN_URL = `${ENDPOINT}/share-token`;
 
 const defaultProps = {
   endpoint: ENDPOINT,
@@ -165,6 +166,31 @@ describe.each([['phone', MIcsSubscribeSheet], ['desktop', IcsSubscribeModal]] as
     render(<SubscribeDialog {...defaultProps} />);
     await screen.findByRole('button', { name: /Enable calendar subscription/i });
     expect(screen.queryByRole('button', { name: 'Day overview events' })).not.toBeInTheDocument();
+  });
+
+  it('FE-PLANNER-ICS-019: the shareable switch manages its own token, and its link never carries days=0 (#3418)', async () => {
+    const seen: string[] = [];
+    server.use(
+      http.get(TOKEN_URL, () => HttpResponse.json({ feed_url: 'https://trek.example/api/feed/trip/full.ics' })),
+      http.get(SHARE_TOKEN_URL, () => { seen.push('GET'); return HttpResponse.json({ feed_url: null }); }),
+      http.post(SHARE_TOKEN_URL, () => { seen.push('POST'); return HttpResponse.json({ feed_url: 'https://trek.example/api/feed/share/trip/share.ics' }); }),
+    );
+    render(<SubscribeDialog {...defaultProps} />);
+    const shareable = await screen.findByRole('button', { name: 'Shareable calendar' });
+    expect(shareable).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(await screen.findByRole('button', { name: 'Day overview events' }));
+
+    fireEvent.click(shareable);
+    expect(shareable).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(await screen.findByRole('button', { name: /Enable calendar subscription/i }));
+    expect(await screen.findByText('https://trek.example/api/feed/share/trip/share.ics')).toBeInTheDocument();
+    expect(seen).toEqual(['GET', 'POST']);
+    expect(screen.getByRole('link', { name: /Add to Apple Calendar \/ Outlook/i }))
+      .toHaveAttribute('href', 'webcal://trek.example/api/feed/share/trip/share.ics');
+    expect(screen.queryByRole('button', { name: 'Day overview events' })).not.toBeInTheDocument();
+
+    fireEvent.click(shareable);
+    expect(await screen.findByText('https://trek.example/api/feed/trip/full.ics?days=0')).toBeInTheDocument();
   });
 });
 

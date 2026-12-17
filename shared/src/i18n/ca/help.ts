@@ -161,6 +161,8 @@ const help: TranslationStrings = {
     "No comparteixis l'enllaç: qualsevol persona que el tingui pot llegir el feed. Si li arriba a algú altre, «Regenera» et dona un enllaç nou i l'antic deixa de funcionar. «Desactiva» elimina l'enllaç del tot.",
   'help.guide.calendar-feed.tip.2':
     "«Esdeveniments de resum del dia» afegeix un esdeveniment de dia sencer per cada dia, amb els seus llocs i les notes que no tenen hora. Desactiva'l si només vols les reserves. L'enllaç canvia amb ell, així que torna a subscriure't amb el nou.",
+  'help.guide.calendar-feed.tip.3':
+    "Calendari per compartir canvia el diàleg a un segon enllaç que només porta els noms i les dates dels viatges, els allotjaments i els vols i trens, sense codis de reserva, notes ni adreces. Té els seus propis botons «Regenera» i «Desactiva», així que pot anar a la família mentre l'enllaç complet continua sent privat.",
 
   // widgets
   'help.guide.widgets.title': 'Triar els ginys del tauler',

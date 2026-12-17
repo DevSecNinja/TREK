@@ -242,5 +242,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Päeva ülevaate sündmused',
   'dashboard.ics.dayEventsHint':
     'Iga päeva kohta terve päeva sündmus kellaajata kohtade ja märkmetega. Selle muutmine muudab linki, seega telli uuesti uue lingiga.',
+  'dashboard.ics.shareable': 'Jagatav kalender',
+  'dashboard.ics.shareableHint':
+    'Eraldi link ainult reiside nimede ja kuupäevade, majutuste ning lendude ja rongidega. Broneerimiskoodid, märkmed ja aadressid jäetakse välja, nii et seda võib perega jagada.',
 };
 export default dashboard;

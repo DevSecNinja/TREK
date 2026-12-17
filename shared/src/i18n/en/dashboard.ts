@@ -243,5 +243,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Day overview events',
   'dashboard.ics.dayEventsHint':
     'An all-day event per day with its places and notes that have no time. Switching this changes the link, so subscribe again with the new one.',
+  'dashboard.ics.shareable': 'Shareable calendar',
+  'dashboard.ics.shareableHint':
+    'A separate link with only trip names and dates, stays, and flights and trains. It leaves out booking codes, notes and addresses, so it is safe to give to family.',
 };
 export default dashboard;

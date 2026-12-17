@@ -219,5 +219,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': '每日概览事件',
   'dashboard.ics.dayEventsHint':
     '为每一天添加一个全天事件，列出没有时间的地点和备注。更改此项会改变链接，请用新链接重新订阅。',
+  'dashboard.ics.shareable': '可分享的日历',
+  'dashboard.ics.shareableHint':
+    '单独的链接，只包含行程名称和日期、住宿以及航班和火车。不含预订码、备注和地址，可以放心分享给家人。',
 };
 export default dashboard;

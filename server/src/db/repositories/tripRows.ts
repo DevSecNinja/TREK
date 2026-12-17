@@ -23,6 +23,7 @@ export interface TripDatabaseRow {
   is_archived: number | null;
   reminder_days: number | null;
   feed_token: string | null;
+  share_feed_token: string | null;
   created_at: string | null;
   updated_at: string | null;
   reminder_sent_for: string | null;

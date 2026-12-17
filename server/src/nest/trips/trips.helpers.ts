@@ -52,16 +52,20 @@ export function assertTripSpan(startDate: string, endDate: string) {
 }
 
 /**
- * Strips `feed_token` from a trip row on its way out.
+ * Strips `feed_token` and `share_feed_token` from a trip row on its way out.
  *
- * The column is the sole credential for the anonymous /api/feed/trip/:token.ics
- * route, and `SELECT t.*` hands it to every reader of the trip. Gating the
- * token endpoint on `share_manage` means nothing while any member can read the
- * same value out of the trip payload, so the two go together. No TREK client
- * reads the field (it is absent from client/ and shared/ entirely).
+ * Each column is the sole credential for an anonymous feed route
+ * (/api/feed/trip/:token.ics and /api/feed/share/trip/:token.ics), and
+ * `SELECT t.*` hands both to every reader of the trip. Gating the token
+ * endpoints on `share_manage` means nothing while any member can read the
+ * same values out of the trip payload, so the two go together. No TREK client
+ * reads the fields (they are absent from client/ and shared/ entirely).
  */
 export function withoutFeedToken<T>(row: T): T {
-  if (row && typeof row === 'object') delete (row as { feed_token?: unknown }).feed_token;
+  if (row && typeof row === 'object') {
+    delete (row as { feed_token?: unknown }).feed_token;
+    delete (row as { share_feed_token?: unknown }).share_feed_token;
+  }
   return row;
 }
 

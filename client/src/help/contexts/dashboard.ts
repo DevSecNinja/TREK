@@ -120,7 +120,7 @@ export const dashboardGuides: HelpGuide[] = [
     icon: 'calendar',
     size: 'quick',
     steps: 3,
-    tips: 2,
+    tips: 3,
     media: { steps: true, result: false },
     docs: { slug: 'Calendar-Feeds', anchor: 'turning-a-feed-on' },
     related: ['upcoming-reservations'],

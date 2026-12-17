@@ -14,26 +14,37 @@ export interface IcsSubscribeModalProps {
   onClose: () => void
 }
 
-/** The switch for those summaries, above the links it changes, on both shells. */
-export function DayEventsSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
-  const { t } = useTranslation()
+/** A labelled switch with its hint, as the feed options in both shells use it. */
+function FeedOptionSwitch({ label, hint, on, onToggle }: { label: string; hint: string; on: boolean; onToggle: () => void }) {
   const hintId = useId()
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <div className="text-body font-medium text-content">{t('dashboard.ics.dayEvents')}</div>
+        <div className="text-body font-medium text-content">{label}</div>
         <p id={hintId} className="m-0 mt-0.5 text-caption leading-normal text-content-faint">
-          {t('dashboard.ics.dayEventsHint')}
+          {hint}
         </p>
       </div>
-      <ToggleSwitch on={on} onToggle={onToggle} label={t('dashboard.ics.dayEvents')} describedBy={hintId} />
+      <ToggleSwitch on={on} onToggle={onToggle} label={label} describedBy={hintId} />
     </div>
   )
 }
 
+/** The switch for those summaries, above the links it changes, on both shells. */
+export function DayEventsSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  return <FeedOptionSwitch label={t('dashboard.ics.dayEvents')} hint={t('dashboard.ics.dayEventsHint')} on={on} onToggle={onToggle} />
+}
+
+/** Which feed the dialog manages: the full one, or the shareable one with minimal details (#3418). */
+export function ShareableSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  return <FeedOptionSwitch label={t('dashboard.ics.shareable')} hint={t('dashboard.ics.shareableHint')} on={on} onToggle={onToggle} />
+}
+
 export function IcsSubscribeModal({ endpoint, title, description, onClose }: IcsSubscribeModalProps) {
   const titleId = useId()
-  const { loading, busy, feedUrl, httpsUrl, webcalUrl, mutate, dayEvents, toggleDayEvents } = useIcsSubscription(endpoint)
+  const { loading, busy, feedUrl, httpsUrl, webcalUrl, mutate, dayEvents, toggleDayEvents, shareable, toggleShareable } = useIcsSubscription(endpoint)
   return (
     <DesktopSubscribeDialog
       titleId={titleId}
@@ -48,6 +59,8 @@ export function IcsSubscribeModal({ endpoint, title, description, onClose }: Ics
       mutate={mutate}
       dayEvents={dayEvents}
       onToggleDayEvents={toggleDayEvents}
+      shareable={shareable}
+      onToggleShareable={toggleShareable}
     />
   )
 }
@@ -55,7 +68,7 @@ export function IcsSubscribeModal({ endpoint, title, description, onClose }: Ics
 // A secondary footer button in the danger colour, for the switch that takes the link away.
 const TURN_OFF_BTN = 'inline-flex items-center gap-1.5 rounded-[10px] bg-surface-tertiary px-3.5 py-2 font-medium text-danger hover:bg-danger-soft disabled:cursor-default disabled:opacity-50'
 
-function DesktopSubscribeDialog({ titleId, title, description, onClose, loading, busy, feedUrl, httpsUrl, webcalUrl, mutate, dayEvents, onToggleDayEvents }: {
+function DesktopSubscribeDialog({ titleId, title, description, onClose, loading, busy, feedUrl, httpsUrl, webcalUrl, mutate, dayEvents, onToggleDayEvents, shareable, onToggleShareable }: {
   titleId: string
   title: string
   description: string
@@ -68,6 +81,8 @@ function DesktopSubscribeDialog({ titleId, title, description, onClose, loading,
   mutate: (method: 'POST' | 'PUT' | 'DELETE') => Promise<void>
   dayEvents: boolean
   onToggleDayEvents: () => void
+  shareable: boolean
+  onToggleShareable: () => void
 }) {
   const { t } = useTranslation()
   const header = (
@@ -104,7 +119,7 @@ function DesktopSubscribeDialog({ titleId, title, description, onClose, loading,
   } else {
     body = (
       <>
-        <DayEventsSwitch on={dayEvents} onToggle={onToggleDayEvents} />
+        {!shareable && <DayEventsSwitch on={dayEvents} onToggle={onToggleDayEvents} />}
         <SubscribeLinks httpsUrl={httpsUrl} webcalUrl={webcalUrl} />
         <p className={hint} style={fs(11.5)}>
           {t('dashboard.ics.manageHint')}
@@ -127,6 +142,7 @@ function DesktopSubscribeDialog({ titleId, title, description, onClose, loading,
 
   return (
     <DialogShell onClose={onClose} labelledBy={titleId} width="narrow" header={header} footer={footer}>
+      <ShareableSwitch on={shareable} onToggle={onToggleShareable} />
       {body}
     </DialogShell>
   )

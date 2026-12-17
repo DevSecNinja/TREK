@@ -165,6 +165,8 @@ const help: TranslationStrings = {
     'Keep the link secret: anyone who has it can read the feed. If other people get it, Regenerate gives you a new link and the old link stops working. Turn off removes the link completely.',
   'help.guide.calendar-feed.tip.2':
     'Day overview events adds one all-day event per day with its places and the notes that have no time. Switch it off if you only want the bookings. The link changes with it, so subscribe again with the new one.',
+  'help.guide.calendar-feed.tip.3':
+    'Shareable calendar switches the dialog to a second link that carries only trip names and dates, stays, and flights and trains, without booking codes, notes or addresses. It has its own Regenerate and Turn off, so it can go to family while the full link stays private.',
   'help.guide.upcoming-reservations.title': 'Jump to your next bookings',
   'help.guide.upcoming-reservations.goal':
     'See what is booked next across all your trips and open the trip it belongs to.',

@@ -162,6 +162,8 @@ const help: TranslationStrings = {
     'No compartas el enlace: cualquiera que lo tenga puede leer el feed. Si llega a otras personas, «Regenerar» te da un enlace nuevo y el antiguo deja de funcionar. «Desactivar» elimina el enlace por completo.',
   'help.guide.calendar-feed.tip.2':
     '«Eventos de resumen del día» añade un evento de todo el día por cada día, con sus lugares y las notas que no tienen hora. Desactívalo si solo quieres las reservas. El enlace cambia con él, así que suscríbete de nuevo con el nuevo.',
+  'help.guide.calendar-feed.tip.3':
+    'Calendario para compartir cambia el diálogo a un segundo enlace que solo lleva los nombres y fechas de los viajes, los alojamientos y los vuelos y trenes, sin códigos de reserva, notas ni direcciones. Tiene sus propios botones «Regenerar» y «Desactivar», así que puede ir a la familia mientras el enlace completo sigue siendo privado.',
 
   // widgets
   'help.guide.widgets.title': 'Elegir los widgets del panel',

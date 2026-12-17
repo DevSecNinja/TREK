@@ -9,7 +9,15 @@
 const HIDDEN = '[hidden]';
 
 /** Keys whose value is personal or a booking secret. */
-const SECRET_KEYS = new Set(['email', 'confirmation_number', 'confirmation', 'phone', 'feed_token', 'password']);
+const SECRET_KEYS = new Set([
+  'email',
+  'confirmation_number',
+  'confirmation',
+  'phone',
+  'feed_token',
+  'share_feed_token',
+  'password',
+]);
 
 /** Keys that cost a lot and tell the model nothing it plans with. */
 const DROPPED_KEY = /^(image_url|cover_image|avatar|avatar_url|metadata|place_image|trip_cover)$|geometry/;

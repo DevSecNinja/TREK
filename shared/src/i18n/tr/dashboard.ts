@@ -243,5 +243,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Gün özeti etkinlikleri',
   'dashboard.ics.dayEventsHint':
     'Her gün için saati olmayan yerleri ve notları içeren tüm gün süren bir etkinlik. Bunu değiştirmek bağlantıyı değiştirir, bu yüzden yeni bağlantıyla yeniden abone ol.',
+  'dashboard.ics.shareable': 'Paylaşılabilir takvim',
+  'dashboard.ics.shareableHint':
+    'Yalnızca gezi adlarını ve tarihlerini, konaklamaları, uçuşları ve trenleri içeren ayrı bir bağlantı. Rezervasyon kodları, notlar ve adresler yer almaz, bu yüzden aileyle güvenle paylaşılabilir.',
 };
 export default dashboard;

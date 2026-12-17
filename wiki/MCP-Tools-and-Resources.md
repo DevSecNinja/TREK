@@ -282,6 +282,8 @@ Requires `trips:share`, the same scope that manages public share links. A feed c
 
 A feed URL with `?days=0` appended leaves out the all-day summary per day; the tools hand back the plain URL and say so in their descriptions.
 
+Every one of the eight tools takes an optional `shareable: true` to manage the [shareable feed](Calendar-Feeds#shareable-calendar-minimal-details) instead: a second URL with its own token that carries only the trip, its stays and its flights and trains. The scopes are the same.
+
 ### Invite links
 
 Requires `trips:share` together with `trips:write`; a client holding only `trips:share` does not see these three tools. This is the link that grants **membership**, not the read-only public view link that `create_share_link` makes.

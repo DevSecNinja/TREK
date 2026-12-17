@@ -23,11 +23,12 @@ describe('assertTripSpan', () => {
 });
 
 describe('withoutFeedToken', () => {
-  it('TRIP-HELPERS-003: drops feed_token from the row it was given and passes anything else through', () => {
-    const row = { id: 1, title: 'Japan', feed_token: 'feed-1' };
+  it('TRIP-HELPERS-003: drops feed_token and share_feed_token from the row it was given and passes anything else through', () => {
+    const row = { id: 1, title: 'Japan', feed_token: 'feed-1', share_feed_token: 'share-1' };
     expect(withoutFeedToken(row)).toBe(row);
     expect(row).toEqual({ id: 1, title: 'Japan' });
     expect(row).not.toHaveProperty('feed_token');
+    expect(row).not.toHaveProperty('share_feed_token');
     expect(withoutFeedToken(undefined)).toBeUndefined();
     expect(withoutFeedToken(null)).toBeNull();
     expect(withoutFeedToken(42)).toBe(42);

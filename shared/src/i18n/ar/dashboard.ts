@@ -311,5 +311,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'أحداث ملخص اليوم',
   'dashboard.ics.dayEventsHint':
     'حدث يستمر طوال اليوم لكل يوم يضم الأماكن والملاحظات التي ليس لها وقت. تغيير هذا الخيار يغيّر الرابط، لذا اشترك مجددًا بالرابط الجديد.',
+  'dashboard.ics.shareable': 'تقويم قابل للمشاركة',
+  'dashboard.ics.shareableHint':
+    'رابط منفصل يضم أسماء الرحلات وتواريخها وأماكن الإقامة والرحلات الجوية والقطارات فقط. بدون رموز الحجز والملاحظات والعناوين، لذا يمكن مشاركته مع العائلة.',
 };
 export default dashboard;

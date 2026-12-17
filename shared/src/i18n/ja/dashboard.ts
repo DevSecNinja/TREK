@@ -224,5 +224,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': '日ごとの概要イベント',
   'dashboard.ics.dayEventsHint':
     '時刻のない場所とメモをまとめた終日イベントを1日ごとに追加します。切り替えるとリンクが変わるため、新しいリンクで登録し直してください。',
+  'dashboard.ics.shareable': '共有用カレンダー',
+  'dashboard.ics.shareableHint':
+    '旅行の名前と日付、宿泊先、フライトと列車だけを含む別のリンクです。予約番号、メモ、住所は含まれないため、家族と共有できます。',
 };
 export default dashboard;

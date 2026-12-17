@@ -166,6 +166,8 @@ const help: TranslationStrings = {
     'Nie udostępniaj tego linku: każdy, kto go ma, może odczytać kalendarz. Jeśli trafił do innych osób, „Wygeneruj ponownie” utworzy nowy link, a stary przestanie działać. „Wyłącz” całkowicie usuwa link.',
   'help.guide.calendar-feed.tip.2':
     '„Wydarzenia z podsumowaniem dnia” dodają jedno całodniowe wydarzenie na każdy dzień, z jego miejscami i notatkami bez godziny. Wyłącz je, jeśli chcesz mieć tylko rezerwacje. Razem z tym zmienia się link, więc zasubskrybuj kalendarz ponownie z nowym.',
+  'help.guide.calendar-feed.tip.3':
+    'Kalendarz do udostępniania przełącza okno na drugi link, który zawiera tylko nazwy i daty podróży, noclegi oraz loty i pociągi, bez kodów rezerwacji, notatek i adresów. Ma własne przyciski „Wygeneruj ponownie” i „Wyłącz”, więc może trafić do rodziny, a pełny link pozostaje prywatny.',
 
   // widgets
   'help.guide.widgets.title': 'Wybierz widżety pulpitu',

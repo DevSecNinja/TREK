@@ -257,6 +257,9 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'אירועי סיכום יום',
   'dashboard.ics.dayEventsHint':
     'אירוע של יום שלם לכל יום עם המקומות וההערות ללא שעה. שינוי ההגדרה משנה את הקישור, לכן יש להירשם שוב עם הקישור החדש.',
+  'dashboard.ics.shareable': 'לוח שנה לשיתוף',
+  'dashboard.ics.shareableHint':
+    'קישור נפרד עם שמות ותאריכי הטיולים, מקומות הלינה, טיסות ורכבות בלבד. ללא קודי הזמנה, הערות וכתובות, כך שאפשר לשתף אותו עם המשפחה.',
 };
 
 export default dashboard;

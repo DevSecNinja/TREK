@@ -15,9 +15,9 @@ import {
 } from '../../nest-mcp';
 import { RuntimeEnvService } from '../app-config/runtime-env.service';
 import { McpToolGuardsService } from '../mcp-shared/mcp-tool-guards.service';
-import { FeedsService } from './feeds.service';
+import { FeedsService, type FeedKind } from './feeds.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { idSchema } from '@trek/shared';
+import { calendarFeedShareableSchema, idSchema } from '@trek/shared';
 
 /**
  * The feed routes take `?days=0` (#2602), which the subscribe dialog appends
@@ -52,6 +52,19 @@ const DAY_EVENTS_HINT =
  * scope, and a URL must not serve more than the session that took it may read.
  * Switching a feed off hands nothing out and stays on `trips:share` alone.
  */
+/**
+ * Every feed tool takes `shareable` to manage the shareable feed instead (#3418):
+ * a second URL with its own token, so switching, rotating or turning off one
+ * leaves the other alone.
+ */
+const SHAREABLE_INPUT = calendarFeedShareableSchema
+  .optional()
+  .describe(
+    'true for the shareable feed instead of the full one: its own URL, carrying only the trip names and dates, the stays and the flights and trains with their times, carrier and number, without confirmation numbers, notes, descriptions, addresses or day summaries, so it can go to family. ?days=0 changes nothing on it. Default false.',
+  );
+
+const kindOf = (shareable: boolean | undefined): FeedKind => (shareable ? 'share' : 'full');
+
 const canHandOutFeed = (ctx: McpContext): boolean => canShareTrips(ctx.scopes) && canRead(ctx.scopes, 'reservations');
 
 @McpController()
@@ -93,14 +106,15 @@ export class FeedsMcp {
       DAY_EVENTS_HINT,
     inputSchema: {
       tripId: idSchema,
+      shareable: SHAREABLE_INPUT,
     },
     annotations: TOOL_ANNOTATIONS_READONLY,
     access: canHandOutFeed,
   })
-  async getTripCalendarFeed({ tripId }: { tripId: number }, ctx: McpContext) {
+  async getTripCalendarFeed({ tripId, shareable }: { tripId: number; shareable?: boolean }, ctx: McpContext) {
     const denied = await this.denyTripFeed(tripId, ctx.userId);
     if (denied) return denied;
-    return ok(await this.feeds.getTripToken(tripId, ctx.userId, this.base()));
+    return ok(await this.feeds.getTripToken(tripId, ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
@@ -110,14 +124,15 @@ export class FeedsMcp {
       DAY_EVENTS_HINT,
     inputSchema: {
       tripId: idSchema,
+      shareable: SHAREABLE_INPUT,
     },
     annotations: TOOL_ANNOTATIONS_WRITE,
     access: canHandOutFeed,
   })
-  async enableTripCalendarFeed({ tripId }: { tripId: number }, ctx: McpContext) {
+  async enableTripCalendarFeed({ tripId, shareable }: { tripId: number; shareable?: boolean }, ctx: McpContext) {
     const denied = await this.denyTripFeed(tripId, ctx.userId);
     if (denied) return denied;
-    return ok(await this.feeds.generateTripToken(tripId, ctx.userId, this.base()));
+    return ok(await this.feeds.generateTripToken(tripId, ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
@@ -127,14 +142,15 @@ export class FeedsMcp {
       DAY_EVENTS_HINT,
     inputSchema: {
       tripId: idSchema,
+      shareable: SHAREABLE_INPUT,
     },
     annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
     access: canHandOutFeed,
   })
-  async rotateTripCalendarFeed({ tripId }: { tripId: number }, ctx: McpContext) {
+  async rotateTripCalendarFeed({ tripId, shareable }: { tripId: number; shareable?: boolean }, ctx: McpContext) {
     const denied = await this.denyTripFeed(tripId, ctx.userId);
     if (denied) return denied;
-    return ok(await this.feeds.rotateTripToken(tripId, ctx.userId, this.base()));
+    return ok(await this.feeds.rotateTripToken(tripId, ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
@@ -143,14 +159,15 @@ export class FeedsMcp {
       "Switch off one trip's calendar feed. The URL stops resolving and every subscription to it breaks. Calling enable_trip_calendar_feed afterwards hands out a different URL, so everybody has to subscribe again.",
     inputSchema: {
       tripId: idSchema,
+      shareable: SHAREABLE_INPUT,
     },
     annotations: TOOL_ANNOTATIONS_DELETE,
     access: { group: 'trips', mode: 'share' },
   })
-  async disableTripCalendarFeed({ tripId }: { tripId: number }, ctx: McpContext) {
+  async disableTripCalendarFeed({ tripId, shareable }: { tripId: number; shareable?: boolean }, ctx: McpContext) {
     const denied = await this.denyTripFeed(tripId, ctx.userId);
     if (denied) return denied;
-    await this.feeds.disableTripToken(tripId, ctx.userId);
+    await this.feeds.disableTripToken(tripId, ctx.userId, kindOf(shareable));
     // Matches the route, which answers the cleared token as a null URL.
     return ok({ feed_url: null });
   }
@@ -164,12 +181,14 @@ export class FeedsMcp {
     description:
       'Get the subscribable calendar feed URL covering every trip the user can open, or null when it is switched off. One feed for the whole travel calendar; get_trip_calendar_feed is the per-trip one.' +
       DAY_EVENTS_HINT,
-    inputSchema: {},
+    inputSchema: {
+      shareable: SHAREABLE_INPUT,
+    },
     annotations: TOOL_ANNOTATIONS_READONLY,
     access: canHandOutFeed,
   })
-  async getAllTripsCalendarFeed(_input: Record<string, never>, ctx: McpContext) {
-    return ok(await this.feeds.getUserToken(ctx.userId, this.base()));
+  async getAllTripsCalendarFeed({ shareable }: { shareable?: boolean }, ctx: McpContext) {
+    return ok(await this.feeds.getUserToken(ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
@@ -177,12 +196,14 @@ export class FeedsMcp {
     description:
       "Switch on the calendar feed covering every trip the user can open and return its URL. Safe to repeat: an existing feed keeps its URL. The URL needs no login and follows the user's trips as they change, so a trip added later shows up in it without anyone re-subscribing." +
       DAY_EVENTS_HINT,
-    inputSchema: {},
+    inputSchema: {
+      shareable: SHAREABLE_INPUT,
+    },
     annotations: TOOL_ANNOTATIONS_WRITE,
     access: canHandOutFeed,
   })
-  async enableAllTripsCalendarFeed(_input: Record<string, never>, ctx: McpContext) {
-    return ok(await this.feeds.generateUserToken(ctx.userId, this.base()));
+  async enableAllTripsCalendarFeed({ shareable }: { shareable?: boolean }, ctx: McpContext) {
+    return ok(await this.feeds.generateUserToken(ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
@@ -190,24 +211,28 @@ export class FeedsMcp {
     description:
       'Issue a fresh URL for the all-trips calendar feed. Every calendar subscribed to the old URL stops updating. Use it when that link leaked; enable_all_trips_calendar_feed is the way to switch the feed on without breaking existing subscriptions.' +
       DAY_EVENTS_HINT,
-    inputSchema: {},
+    inputSchema: {
+      shareable: SHAREABLE_INPUT,
+    },
     annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
     access: canHandOutFeed,
   })
-  async rotateAllTripsCalendarFeed(_input: Record<string, never>, ctx: McpContext) {
-    return ok(await this.feeds.rotateUserToken(ctx.userId, this.base()));
+  async rotateAllTripsCalendarFeed({ shareable }: { shareable?: boolean }, ctx: McpContext) {
+    return ok(await this.feeds.rotateUserToken(ctx.userId, this.base(), kindOf(shareable)));
   }
 
   @Tool({
     name: 'disable_all_trips_calendar_feed',
     description:
       'Switch off the all-trips calendar feed. The URL stops resolving and every subscription to it breaks. Per-trip feeds are unaffected: disable_trip_calendar_feed switches those off one at a time.',
-    inputSchema: {},
+    inputSchema: {
+      shareable: SHAREABLE_INPUT,
+    },
     annotations: TOOL_ANNOTATIONS_DELETE,
     access: { group: 'trips', mode: 'share' },
   })
-  async disableAllTripsCalendarFeed(_input: Record<string, never>, ctx: McpContext) {
-    await this.feeds.disableUserToken(ctx.userId);
+  async disableAllTripsCalendarFeed({ shareable }: { shareable?: boolean }, ctx: McpContext) {
+    await this.feeds.disableUserToken(ctx.userId, kindOf(shareable));
     return ok({ feed_url: null });
   }
 }

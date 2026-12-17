@@ -226,5 +226,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Acara ringkasan hari',
   'dashboard.ics.dayEventsHint':
     'Acara sepanjang hari untuk setiap hari berisi tempat dan catatan tanpa waktu. Mengubah ini akan mengubah tautan, jadi berlangganan lagi dengan tautan baru.',
+  'dashboard.ics.shareable': 'Kalender untuk dibagikan',
+  'dashboard.ics.shareableHint':
+    'Tautan terpisah yang hanya berisi nama dan tanggal perjalanan, penginapan, serta penerbangan dan kereta. Tanpa kode pemesanan, catatan, atau alamat, jadi aman dibagikan ke keluarga.',
 };
 export default dashboard;

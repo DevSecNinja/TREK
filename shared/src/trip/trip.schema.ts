@@ -230,7 +230,24 @@ export const tripCalendarQuerySchema = z.object({
 export type TripCalendarQuery = z.infer<typeof tripCalendarQuerySchema>;
 
 /**
+ * What a calendar-feed token endpoint answers: the subscribable URL, or null
+ * while that feed is switched off. Shared by the full feeds and the shareable,
+ * minimal ones (#3418), per trip and for all trips.
+ */
+export const calendarFeedUrlResponseSchema = z.object({
+  feed_url: z.string().nullable(),
+});
+export type CalendarFeedUrlResponse = z.infer<typeof calendarFeedUrlResponseSchema>;
+
+/**
  * The MCP export's switch for the per-day summary events (#2602): what the
  * routes' `days` query says as 0 or 1, as a boolean for a tool's caller.
  */
 export const tripCalendarDayEventsSchema = z.boolean();
+
+/**
+ * The MCP feed tools' switch for the shareable feed (#3418): true manages the
+ * feed with its own token that carries only the trip, its stays and its flights
+ * and trains, instead of the full one.
+ */
+export const calendarFeedShareableSchema = z.boolean();

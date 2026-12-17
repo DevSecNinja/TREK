@@ -162,6 +162,8 @@ const help: TranslationStrings = {
     'Houd de link geheim: iedereen die hem heeft, kan de feed lezen. Hebben anderen hem toch gekregen, dan geeft ‘Opnieuw genereren’ je een nieuwe link en werkt de oude niet meer. Met ‘Uitschakelen’ verwijder je de link helemaal.',
   'help.guide.calendar-feed.tip.2':
     '‘Dagoverzicht-items’ voegt per dag één hele-dag-item toe met de plaatsen van die dag en de notities zonder tijd. Zet het uit als je alleen de boekingen wilt. De link verandert dan mee, dus abonneer je opnieuw met de nieuwe.',
+  'help.guide.calendar-feed.tip.3':
+    'Deelbare agenda zet het venster om naar een tweede link met alleen reisnamen en data, verblijven, en vluchten en treinen, zonder boekingscodes, notities of adressen. Die link heeft eigen knoppen ‘Opnieuw genereren’ en ‘Uitschakelen’, zodat hij naar familie kan terwijl de volledige link privé blijft.',
 
   // widgets
   'help.guide.widgets.title': 'Je dashboardwidgets kiezen',

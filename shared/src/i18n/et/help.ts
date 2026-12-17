@@ -155,6 +155,8 @@ const help: TranslationStrings = {
     'Hoia link salajas: igaüks, kellel see on, saab voogu lugeda. Kui see jõuab teiste kätte, annab „Loo uuesti“ sulle uue lingi ja vana lakkab töötamast. „Lülita välja“ eemaldab lingi täielikult.',
   'help.guide.calendar-feed.tip.2':
     '„Päeva ülevaate sündmused“ lisab iga päeva kohta ühe terve päeva sündmuse koos selle päeva kohtade ja kellaajata märkmetega. Lülita see välja, kui tahad ainult broneeringuid. Link muutub koos sellega, nii et telli kalender uuesti uue lingiga.',
+  'help.guide.calendar-feed.tip.3':
+    'Jagatav kalender lülitab akna teisele lingile, kus on ainult reiside nimed ja kuupäevad, majutused ning lennud ja rongid, ilma broneerimiskoodide, märkmete ja aadressideta. Sellel on oma nupud „Loo uuesti“ ja „Lülita välja“, nii et selle võib anda perele, samal ajal kui täielik link jääb privaatseks.',
 
   // widgets
   'help.guide.widgets.title': 'Vali töölaua vidinad',

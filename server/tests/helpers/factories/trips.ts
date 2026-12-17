@@ -16,6 +16,7 @@ export interface TripOverrides {
   end_date?: string | null;
   currency?: string;
   feed_token?: string | null;
+  share_feed_token?: string | null;
   is_archived?: number;
   reminder_days?: number;
   cover_image?: string | null;
@@ -47,6 +48,7 @@ export async function makeTrip(orm: FactoryOrm, userId: number, overrides: TripO
     end_date: overrides.end_date ?? null,
     ...(overrides.currency !== undefined ? { currency: overrides.currency } : {}),
     ...(overrides.feed_token !== undefined ? { feed_token: overrides.feed_token } : {}),
+    ...(overrides.share_feed_token !== undefined ? { share_feed_token: overrides.share_feed_token } : {}),
     ...(overrides.is_archived !== undefined ? { is_archived: overrides.is_archived } : {}),
     ...(overrides.reminder_days !== undefined ? { reminder_days: overrides.reminder_days } : {}),
     ...(overrides.cover_image !== undefined ? { cover_image: overrides.cover_image } : {}),

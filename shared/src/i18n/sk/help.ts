@@ -160,6 +160,8 @@ const help: TranslationStrings = {
     'Odkaz držte v tajnosti: kto ho má, môže kanál čítať. Ak sa dostal k iným ľuďom, Vygenerovať znova vám vytvorí nový odkaz a starý prestane fungovať. Vypnúť odkaz úplne odstráni.',
   'help.guide.calendar-feed.tip.2':
     'Udalosti s prehľadom dňa pridajú za každý deň jednu celodennú udalosť s jeho miestami a poznámkami bez času. Vypnite ich, ak chcete iba rezervácie. S tým sa mení aj odkaz, takže sa prihláste na odber znova s novým.',
+  'help.guide.calendar-feed.tip.3':
+    'Kalendár na zdieľanie prepne okno na druhý odkaz, ktorý obsahuje iba názvy a dátumy ciest, ubytovanie, lety a vlaky, bez rezervačných kódov, poznámok a adries. Má vlastné tlačidlá „Vygenerovať znova“ a „Vypnúť“, takže môže ísť rodine, zatiaľ čo úplný odkaz zostane súkromný.',
 
   // widgets
   'help.guide.widgets.title': 'Výber widgetov na prehľade',

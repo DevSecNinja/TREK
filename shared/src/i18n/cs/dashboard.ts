@@ -259,5 +259,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Události s přehledem dne',
   'dashboard.ics.dayEventsHint':
     'Celodenní událost pro každý den s místy a poznámkami bez času. Změna tohoto nastavení změní odkaz, proto se přihlaste k odběru znovu s novým odkazem.',
+  'dashboard.ics.shareable': 'Kalendář ke sdílení',
+  'dashboard.ics.shareableHint':
+    'Samostatný odkaz jen s názvy a daty cest, ubytováním, lety a vlaky. Vynechává rezervační kódy, poznámky a adresy, takže ho lze bezpečně předat rodině.',
 };
 export default dashboard;

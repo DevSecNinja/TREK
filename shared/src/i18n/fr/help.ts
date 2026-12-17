@@ -163,6 +163,8 @@ const help: TranslationStrings = {
     'Gardez ce lien secret : toute personne qui l’a peut lire le flux. S’il a circulé, « Régénérer » vous donne un nouveau lien et l’ancien cesse de fonctionner. « Désactiver » supprime complètement le lien.',
   'help.guide.calendar-feed.tip.2':
     '« Événements de résumé du jour » ajoute un événement sur toute la journée pour chaque jour, avec ses lieux et les notes sans horaire. Désactivez-le si vous ne voulez que les réservations. Le lien change en même temps : abonnez-vous de nouveau avec le nouveau.',
+  'help.guide.calendar-feed.tip.3':
+    'Calendrier partageable fait passer la fenêtre à un second lien qui ne contient que les noms et dates des voyages, les hébergements, les vols et les trains, sans codes de réservation, notes ni adresses. Il a ses propres boutons « Régénérer » et « Désactiver », ce qui permet de le donner à la famille tout en gardant le lien complet privé.',
 
   // widgets
   'help.guide.widgets.title': 'Choisir les widgets du tableau de bord',

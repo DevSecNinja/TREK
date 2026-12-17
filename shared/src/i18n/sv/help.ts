@@ -158,6 +158,8 @@ const help: TranslationStrings = {
     'Håll länken hemlig: alla som har den kan läsa flödet. Om andra har fått tag på den ger Skapa ny dig en ny länk, och den gamla slutar fungera. Stäng av tar bort länken helt.',
   'help.guide.calendar-feed.tip.2':
     'Dagsöversikt som händelser lägger till en heldagshändelse per dag med dagens platser och de anteckningar som saknar tid. Slå av det om du bara vill ha bokningarna. Länken ändras då också, så prenumerera igen med den nya.',
+  'help.guide.calendar-feed.tip.3':
+    'Delbar kalender växlar dialogen till en andra länk med bara resornas namn och datum, boenden samt flyg och tåg, utan bokningskoder, anteckningar eller adresser. Den har egna knappar för ”Skapa ny” och ”Stäng av”, så den kan gå till familjen medan den fullständiga länken förblir privat.',
 
   // widgets
   'help.guide.widgets.title': 'Välj widgetar för översikten',

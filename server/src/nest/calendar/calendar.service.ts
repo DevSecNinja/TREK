@@ -16,6 +16,7 @@ import { NotFoundError } from '../common/domain-errors';
 import { resolveTimeZone } from '../common/timezoneService';
 import { addDays } from '../days/days.service';
 import { ReservationsService } from '../reservations/reservations.service';
+import { keepShareProperties, SHARE_RESERVATION_TYPES, shareTransportDescription } from './calendar-share.helpers';
 import { buildVTimezone, isValidTimeZone } from './calendar-timezones.helpers';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
@@ -48,6 +49,13 @@ export interface TripCalendarOptions {
    * check-in and check-out markers without anything its booking says.
    */
   includeReservations?: boolean;
+  /**
+   * The shareable profile (#3418): the trip's name and dates, its stays, and its
+   * flights and trains with their times, carrier and number. No description,
+   * stop, day summary, address, confirmation number or note, and only the event
+   * properties `keepShareProperties` allows.
+   */
+  minimal?: boolean;
 }
 
 /** The options a calendar request asks for: `days=0` leaves out the per-day summaries. */
@@ -158,7 +166,12 @@ export class CalendarService {
     // day_accommodations carry start day, end day and the check-in/out clock.
     // Joining them here is what lets a stay span its whole range (#1586).
     const includeReservations = options.includeReservations !== false;
-    const reservations = includeReservations ? await this.reservationsRepo.listForCalendar(trip.id) : [];
+    const minimal = options.minimal === true;
+    const reservations = includeReservations
+      ? (await this.reservationsRepo.listForCalendar(trip.id)).filter(
+          (r) => !minimal || SHARE_RESERVATION_TYPES.has(r.type ?? ''),
+        )
+      : [];
 
     const esc = (s: string) =>
       s
@@ -226,7 +239,7 @@ export class CalendarService {
     if (trip.start_date && trip.end_date) {
       const endStr = fmtDate(addDays(trip.end_date, 1));
       let ev = `BEGIN:VEVENT\r\nUID:${uid(trip.id, 'trip')}\r\nDTSTAMP:${now}\r\nDTSTART;VALUE=DATE:${fmtDate(trip.start_date)}\r\nDTEND;VALUE=DATE:${endStr}\r\nSUMMARY:${esc(trip.title || 'Trip')}\r\n`;
-      if (trip.description) ev += `DESCRIPTION:${esc(trip.description)}\r\n`;
+      if (trip.description && !minimal) ev += `DESCRIPTION:${esc(trip.description)}\r\n`;
       ev += `END:VEVENT\r\n`;
       events.push(ev);
     }
@@ -621,8 +634,9 @@ export class CalendarService {
     };
 
     // Each dated day: its timed stops as events, the rest in one all-day summary.
+    // A shareable calendar carries neither.
     for (const day of days) {
-      if (!day.date) continue;
+      if (!day.date || minimal) continue;
       const assignments = (stopsByDay.get(day.id) ?? []).filter((a) => !replacedStops.has(a.id));
       const notes = notesByDay.get(day.id) ?? [];
 
@@ -700,7 +714,7 @@ export class CalendarService {
           ev += `SUMMARY:${esc([r.title, route].filter(Boolean).join(': '))}\r\n`;
           const legLines = [
             leg.label,
-            leg.confirmation ? `Confirmation: ${leg.confirmation}` : null,
+            leg.confirmation && !minimal ? `Confirmation: ${leg.confirmation}` : null,
             `Leg ${i + 1} of ${legs.length}`,
           ]
             .filter(Boolean)
@@ -733,6 +747,9 @@ export class CalendarService {
     // it (#2068).
     function describeReservation(r: any): string {
       const meta = decodeJson(RESERVATION_METADATA, r.metadata, `reservation ${r.id}`);
+      if (minimal) {
+        return isTransportReservationType(r.type) ? shareTransportDescription(meta, endpointsMap.get(r.id)) : '';
+      }
       let desc = r.type ? `Type: ${r.type}` : '';
       if (r.confirmation_number) desc += `\nConfirmation: ${r.confirmation_number}`;
       if (meta.airline) desc += `\nAirline: ${meta.airline}`;
@@ -909,7 +926,7 @@ export class CalendarService {
       calName: esc(trip.title || 'TREK Trip'),
       filename: `${safeFilename}.ics`,
       timezones,
-      events,
+      events: minimal ? events.map(keepShareProperties) : events,
     };
   }
 

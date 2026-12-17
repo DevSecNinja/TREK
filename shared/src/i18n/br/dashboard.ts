@@ -242,5 +242,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Eventos de resumo do dia',
   'dashboard.ics.dayEventsHint':
     'Um evento de dia inteiro para cada dia com os lugares e notas sem horário. Mudar isso muda o link, então assine de novo com o novo link.',
+  'dashboard.ics.shareable': 'Calendário compartilhável',
+  'dashboard.ics.shareableHint':
+    'Um link separado com apenas nomes e datas das viagens, hospedagens, voos e trens. Deixa de fora códigos de reserva, notas e endereços, então pode ser compartilhado com a família.',
 };
 export default dashboard;

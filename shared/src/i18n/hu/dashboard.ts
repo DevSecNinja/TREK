@@ -246,5 +246,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Napi összefoglaló események',
   'dashboard.ics.dayEventsHint':
     'Egész napos esemény minden naphoz az időpont nélküli helyekkel és jegyzetekkel. A beállítás módosítása megváltoztatja a linket, ezért iratkozz fel újra az új linkkel.',
+  'dashboard.ics.shareable': 'Megosztható naptár',
+  'dashboard.ics.shareableHint':
+    'Külön hivatkozás, amely csak az utak nevét és dátumát, a szállásokat, valamint a repülő- és vonatutakat tartalmazza. Foglalási kódok, jegyzetek és címek nélkül, így nyugodtan megosztható a családdal.',
 };
 export default dashboard;

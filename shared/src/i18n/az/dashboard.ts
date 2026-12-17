@@ -245,5 +245,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Günün icmalı tədbirləri',
   'dashboard.ics.dayEventsHint':
     'Hər gün üçün vaxtı olmayan məkanları və qeydləri göstərən bütün günlük tədbir. Bunu dəyişmək linki dəyişir, ona görə yeni linklə yenidən abunə olun.',
+  'dashboard.ics.shareable': 'Paylaşıla bilən təqvim',
+  'dashboard.ics.shareableHint':
+    'Yalnız səyahət adları və tarixləri, qalma yerləri, uçuşlar və qatarlardan ibarət ayrıca keçid. Rezervasiya kodları, qeydlər və ünvanlar daxil edilmir, ona görə də ailə ilə paylaşmaq olar.',
 };
 export default dashboard;

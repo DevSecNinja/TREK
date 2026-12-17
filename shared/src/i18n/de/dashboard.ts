@@ -246,5 +246,8 @@ const dashboard: TranslationStrings = {
   'dashboard.ics.dayEvents': 'Tagesübersicht als Termine',
   'dashboard.ics.dayEventsHint':
     'Ein ganztägiger Termin pro Tag mit den Orten und Notizen ohne Uhrzeit. Beim Umstellen entsteht ein neuer Link, mit dem neu abonniert werden muss.',
+  'dashboard.ics.shareable': 'Teilbarer Kalender',
+  'dashboard.ics.shareableHint':
+    'Ein eigener Link nur mit Reisenamen und Daten, Unterkünften sowie Flügen und Zügen. Buchungscodes, Notizen und Adressen fehlen, damit er sich an die Familie weitergeben lässt.',
 };
 export default dashboard;

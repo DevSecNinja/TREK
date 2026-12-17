@@ -161,6 +161,8 @@ const help: TranslationStrings = {
     'Mantenha o link em segredo: quem tiver o link consegue ler o feed. Se outras pessoas tiverem acesso a ele, “Gerar novamente” cria um link novo, e o antigo para de funcionar. Desativar remove o link de vez.',
   'help.guide.calendar-feed.tip.2':
     '“Eventos de resumo do dia” adiciona um evento de dia inteiro por dia, com os lugares dele e as notas sem horário. Desative se quiser só as reservas. O link muda junto, então assine de novo com o novo.',
+  'help.guide.calendar-feed.tip.3':
+    'Calendário compartilhável muda a janela para um segundo link que traz apenas nomes e datas das viagens, hospedagens, voos e trens, sem códigos de reserva, notas ou endereços. Ele tem seus próprios botões “Gerar novamente” e “Desativar”, então pode ir para a família enquanto o link completo continua privado.',
 
   // widgets
   'help.guide.widgets.title': 'Escolher os widgets do painel',
